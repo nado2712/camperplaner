@@ -86,6 +86,10 @@ details.fs{margin-top:14px;border-top:1px solid var(--line);padding-top:4px}deta
 @media(max-width:820px){.work,.two{grid-template-columns:minmax(0,1fr)}.left{position:static}.stage{height:56vh}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:100px 1fr;border:0;padding:3px 0;align-items:center}.stack td::before{content:attr(data-l)}.seg{width:100%}.seg button{flex:1;padding:6px 8px}}
 .fxt{all:unset}
+.buyg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:4px 40px}.buyg h3{grid-column:1/-1;margin-top:18px;border-bottom:2px solid var(--ink);padding-bottom:4px}
+.buyl{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px;cursor:pointer}.buyl input{margin-top:3px;width:20px;height:20px;flex:none;accent-color:var(--acc)}.buyl span{flex:1}
+.buyl:has(input:checked) span{text-decoration:line-through;color:var(--mut)}.wo{flex:none;font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:4px;padding:1px 6px;white-space:nowrap}.wo.obi{border-color:#e46a1c;color:#c2560f}
+@media print{.buyl input{display:none}}
 @media(max-width:600px){#fix tr{grid-template-columns:1fr 1fr;column-gap:12px;row-gap:6px}#fix td{grid-template-columns:1fr;gap:2px}#fix td::before{font-size:12px;color:var(--mut)}#fix td[data-l=Punkt],#fix td[data-l=Ergebnis]{grid-column:1/-1}#fix td[data-l=Punkt]::before,#fix td[data-l=Ergebnis]::before{display:none}
  #fix tr:not(.open) td:not([data-l=Punkt]):not([data-l=Ergebnis]){display:none}
  .fxt{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;cursor:pointer;font-size:16px}.fxt::after{content:"Bearbeiten";margin-left:auto;font-size:14px;color:var(--acc)}tr.open .fxt::after{content:"Schließen"}}
@@ -130,9 +134,32 @@ details.fs{margin-top:14px;border-top:1px solid var(--line);padding-top:4px}deta
 <li>Der Planer prüft nur die Lage, nicht die Festigkeit. Die beurteilt die Prüfstelle.</li></ul></div></div></div></section>
 <section class="band" id="bretter" data-pg="bretter"><div class="in"><div class="warn" id="warn"></div><div id="warnbtn" class="noprint" style="margin:-8px 0 18px"><button type="button" id="go-mess">Messassistent öffnen</button></div>
 <div class="head"><div><h2>Bretter</h2><p>Maße in mm. Bei Ausschnitten zählt die untere und linke Bemaßung immer ab der linken unteren Ecke.</p></div><button id="print" type="button">Zeichnungen drucken</button></div><div id="cards"></div></div></section>
-<section class="band tint" data-pg="zuschnitt"><div class="in"><div class="head"><div><h2>Zuschnittplan</h2><p id="sheetinfo"></p></div></div><div class="sheets" id="sheets"></div></div></section>
-<section class="band" data-pg="zuschnitt"><div class="in"><div class="head"><h2>Stückliste</h2><button id="copy" type="button">Liste kopieren</button></div><details class="fs dsk"><summary id="listsum">Alle Bretter als Liste</summary><div class="scroll"><table><thead><tr><th>Nr.</th><th>Brett</th><th class="n">Stück</th><th class="n">Länge × Breite</th><th class="n">Dicke</th></tr></thead><tbody id="list"></tbody></table></div></details>
-<details class="fs dsk"><summary>Beschläge und Zukauf</summary><ul id="hard"></ul></details></div></section>
+<section class="band tint" data-pg="zuschnitt" id="einkauf"><div class="in"><div class="head"><div><h2>Einkaufsliste</h2><p>Mengen aus dem aktuellen Modell. Abgehakt wird gespeichert. <b>OBI</b> heißt: im Onlineshop von obi.de gefunden, Bestand im Markt vorher prüfen.</p></div><button id="buycopy" type="button">Liste kopieren</button></div>
+<div id="buy"></div>
+<div class="two" style="margin-top:30px"><div><h3>Welches Holz</h3><ul>
+<li><b>Birke-Multiplex</b> ist gerechnet: stabil, Schrauben halten auch in der Kante, die Kanten sehen gut aus. Nachteil ist das Gewicht, rund 700 kg/m³.</li>
+<li><b>Pappelsperrholz</b> wiegt etwa ein Drittel weniger und eignet sich für Schranktüren, Klappen und Fachböden. Es hält Schrauben in der Kante schlechter: Dort innen Leisten 20 × 20 mm einleimen. Bei OBI online nur in Bastelformaten gefunden, große Platten gibt es im Holzhandel.</li>
+<li><b>Bei Multiplex bleiben:</b> Bettpodest, Boden, Auszug, Küchenkorpus und Arbeitsplatte.</li>
+<li><b>Zuschnitt:</b> Lange gerade Schnitte an der Plattensäge im Markt machen lassen, den Zuschnittplan unten mitnehmen. Schrägen, Aussparungen und Radkasten zu Hause mit der Stichsäge.</li></ul></div>
+<div><h3>Karosserie mit der Nietmutternzange</h3><ol>
+<li><b>Erst die Ford-Gewinde nutzen</b> wie bei Movovan. Größe mit Gewindelehre oder einer Probeschraube von Hand bestimmen, nie mit Gewalt.</li>
+<li><b>Nietmuttern nur in Spriegel, Säulen und Holme</b>, nie in die dünne Außenhaut zwischen den Spriegeln.</li>
+<li><b>Vorher hinter das Blech schauen:</b> Kabel, Gurtaufroller, Seitenairbag im Dachholm, unter dem Boden Tank und Leitungen.</li>
+<li><b>Klemmbereich passend zur Blechdicke</b> wählen und prüfen, ob Ihre Zange einen M6-Dorn hat.</li>
+<li><b>Bohren, entgraten, Kante mit Zinkspray grundieren</b>, trocknen lassen, dann setzen. Bohrdurchmesser laut Packung, bei M6 meist 9 mm. Danach Hohlraumwachs.</li>
+<li><b>Schraube M6 mit großer Scheibe und Schraubensicherung</b> nur fest anziehen: Zu viel Kraft dreht die Nietmutter im Loch durch.</li>
+<li><b>Die Last trägt der Boden.</b> Die Wand hält nur gegen Kippen. Kein Möbel darf allein an Nietmuttern hängen.</li></ol></div></div>
+<details class="fs dsk" style="margin-top:24px"><summary>Bautipps für die Möbel</summary><ul style="padding-left:20px;margin-top:8px">
+<li>Jede Schraube vorbohren (Ø 2,5 mm) und ansenken, sonst spaltet die Kante. Abstand etwa 150 mm, mindestens 30 mm von der Ecke.</li>
+<li>Erst trocken verschrauben und im Auto anprobieren, dann mit Leim D3 endgültig zusammenbauen.</li>
+<li>Teile, die wieder heraus müssen, wie Bodenplatten, Frontplatte und Küchenplatte, mit Einschlagmuttern M6 und Möbelschrauben befestigen statt mit Spax.</li>
+<li>Stahlwinkel nur dort, wo die Möbel an Schiene oder Karosserie gehen. Im Möbel reichen Leim und Schrauben.</li>
+<li>Alle Teile vor dem Einbau ölen oder lackieren, auch innen: Im Bus schlägt sich Kondenswasser nieder.</li>
+<li>Kanten mit Schleifpapier 120 brechen. Antirutschmatte in Fächer und Auszug legen.</li>
+<li>Schweres nach unten und auf den Auszug, oben nur Leichtes wie Kleidung.</li></ul></details>
+</div></section>
+<section class="band" data-pg="zuschnitt"><div class="in"><div class="head"><div><h2>Zuschnittplan</h2><p id="sheetinfo"></p></div></div><div class="sheets" id="sheets"></div></div></section>
+<section class="band tint" data-pg="zuschnitt"><div class="in"><div class="head"><h2>Stückliste</h2><button id="copy" type="button">Liste kopieren</button></div><details class="fs dsk"><summary id="listsum">Alle Bretter als Liste</summary><div class="scroll"><table><thead><tr><th>Nr.</th><th>Brett</th><th class="n">Stück</th><th class="n">Länge × Breite</th><th class="n">Dicke</th></tr></thead><tbody id="list"></tbody></table></div></details></div></section>
 <section class="band tint" data-pg="infos"><div class="in two">
 <div><h2>Bauablauf</h2><ol>
 <li>Alle Fahrzeugmaße nehmen und oben eintragen. Seitenwand, hintere Säule, Klimakasten und Schiebetür mit Pappe abformen.</li>
@@ -159,7 +186,7 @@ details.fs{margin-top:14px;border-top:1px solid var(--line);padding-top:4px}deta
 <li>Die Kühlbox im Betrieb nicht mit Gepäck zustellen, sie braucht Luft für den Kompressor.</li>
 <li>Kocher nur bei ganz offener Schiebetür nutzen, nie beim Schlafen oder zum Heizen: Erstickungs- und Brandgefahr. Sicherer ist es, ihn draußen aufzustellen.</li></ul></div></div></section>
 </main>
-<nav class="pnav noprint" id="pnav" aria-label="Bereiche"><button data-pg="modell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15V9l3-4h9l3 4h1a2 2 0 0 1 2 2v4z M3 15h18M7 18.5a1.5 1.5 0 1 0 0-.01M17 18.5a1.5 1.5 0 1 0 0-.01"/></svg>Modell</button><button data-pg="bretter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v5H4zM4 14h10v5H4z"/></svg>Bretter</button><button data-pg="zuschnitt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM12 4v16M3 11h9"/></svg>Zuschnitt</button><button data-pg="befestigung"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 5v14M5 12h14"/></svg>Befestigung</button><button data-pg="infos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Infos</button></nav>
+<nav class="pnav noprint" id="pnav" aria-label="Bereiche"><button data-pg="modell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15V9l3-4h9l3 4h1a2 2 0 0 1 2 2v4z M3 15h18M7 18.5a1.5 1.5 0 1 0 0-.01M17 18.5a1.5 1.5 0 1 0 0-.01"/></svg>Modell</button><button data-pg="bretter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v5H4zM4 14h10v5H4z"/></svg>Bretter</button><button data-pg="zuschnitt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM12 4v16M3 11h9"/></svg>Material</button><button data-pg="befestigung"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 5v14M5 12h14"/></svg>Befestigung</button><button data-pg="infos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Infos</button></nav>
 <script>
 /*CORE*/
 const DEF={W:1775,WA:1392,H:1406,Ltop:1370,Lfront:2300,seatH:580,benchR:1040,acL:450,acD:260,acH:850,acR:600,var:'A',doorX:1400,doorW:1030,archH:300,archX:450,archL:800,belt:850,taper:130,mL:1900,mW:1300,mT:100,bedH:680,sH:800,kL:650,dg:60,hH:1250,hL:400,gap:30,rg:30,rows:2};
@@ -300,12 +327,55 @@ function pack(parts,SW,SH,k=4){const out={};for(const th of[18,15,12]){let it=[]
 <script>
 {
 const $=i=>document.getElementById(i),KEY='camper-transit-2',DESK=matchMedia('(min-width:1025px)').matches,OPEN=new Set(),FXO=new Set();
+function buyList(pk){const g=M.g,P=M.parts,L=(f)=>P.filter(f).reduce((a,q)=>a+q.n*Math.max(q.w,q.h),0),nW=M.pts.filter(z=>z.id[0]==='W').length,up=(n,k)=>Math.ceil(n/k)*k,[SW,SH]=S.fmt.split('x').map(Number);
+ const sc=t=>up(P.filter(q=>t(q.th)).reduce((a,q)=>a+q.n*(q.w+q.h),0)/150*1.2,50),O='https://www.obi.de/p/',f=(a,b)=>`${a} × ${b}`;
+ const G=[['Platten und Holz',[
+  ['p18',`${pk[18].length} Platten Birke-Multiplex 18 mm, ${f(SW,SH)}`,'OBI',O+'4892733',SW===3000?'':'OBI führt 18 mm braun nur in 3000 × 1500. Format oben unter Ausbaumaße umstellen.'],
+  ['p15',`${pk[15].length} Platten Birke-Multiplex 15 mm, ${f(SW,SH)}`,'OBI',O+'4560637',SW===2500?'':'OBI führt 15 mm braun in 2500 × 1250.'],
+  ['p12',`${pk[12].length} Platten Multiplex oder Siebdruck 12 mm für den Boden`,'Holzhandel','','Bei OBI online nicht gefunden. Siebdruck ist rutschfest und robust.'],
+  ['h27',`Hartholz 27 × 70 mm, Buche oder Esche, gesamt ${(L(q=>q.th===27)/1000).toFixed(1)} m, für Holme und Führungsleisten`,'Holzhandel','','Muss gerade und astfrei sein.']]],
+ ['Metall',[
+  ['st',`Flachstahl 50 × 8 mm, gesamt ${(L(q=>q.th===8)/1000).toFixed(1)} m`,'Metallhandel','','Bei OBI nicht gefunden, Bauhaus führt 50 × 8. Löcher bohren lassen oder Ständerbohrmaschine.'],
+  ['ang',`${M.ang} Stahlwinkel, Schenkel mindestens 150 mm, 5 mm dick`,'OBI?','','Schwerlastwinkel im Regal prüfen.']]],
+ ['Schrauben und Verbinder',[
+  ['s40',`etwa ${sc(t=>t===15||t===12)} Spax 4 × 40, Senkkopf, Teilgewinde, verzinkt`,'OBI','',''],
+  ['s50',`etwa ${sc(t=>t===18)} Spax 4 × 50, Senkkopf, Teilgewinde, verzinkt`,'OBI','',''],
+  ['s16','1 Packung Spax 3,5 × 16 für Scharniere und Beschläge','OBI','',''],
+  ['m8',`${M.ang*2+10} Schrauben M8 Güte 8.8, selbstsichernde Muttern und große Scheiben`,'OBI','','Länge nach Winkel und Plattendicke.'],
+  ['ein','20 Einschlagmuttern M6 und Möbelschrauben M6 × 30','OBI',O+'3789187','Für abnehmbare Teile.']]],
+ ['Karosserie',[
+  ['rn',`${up(nW+4,10)} Blindnietmuttern M6, Stahl verzinkt, Flachrundkopf mit Rändel, Klemmbereich passend zum Blech`,'Fachhandel','','Bei OBI online nur M5 gefunden. Reserve zum Üben an einem Blechrest.'],
+  ['bo','HSS-Co-Bohrer in der Größe laut Nietmutter-Packung, bei M6 meist 9,0 mm, und Entgrater','OBI','',''],
+  ['m6',`${nW} Zylinderschrauben M6 Güte 8.8, Länge = Hülse + Holz + 10 mm, dazu Karosseriescheiben 6,4 × 25`,'OBI','','Hülsenlängen stehen in der Befestigungstabelle.'],
+  ['hu',`${nW} Abstandshülsen aus Stahlrohr, innen 6,5 mm`,'Metallhandel','',''],
+  ['sa','6 Schrauben für die Sitzaufnahmen','Ford-Händler','','Maß und Güte an einer ausgebauten Sitzbankschraube ablesen. Nie schwächer als das Original.'],
+  ['ro','Zinkspray, Hohlraumwachs, Schraubensicherung mittelfest','OBI','','']]],
+ ['Beschläge',[
+  ['az',`1 Paar Schwerlastauszüge, höchstens ${g.P-20} mm lang, für eine ${g.Lx} mm lange Wanne, mit Verriegelung, ab ${g.rows>1?150:100} kg`,'online','',''],
+  ['sc','Scharniere für Klappen und Türen, 1 Klavierband 360 mm, 2 Klappkonsolen für den Tisch','OBI','',''],
+  ['pl','Druckknopfschlösser (Push-Lock), damit beim Fahren nichts aufgeht','Campingbedarf','',''],
+  ['gu','2 Spanngurte für die Kanister, Zurrschienen für den Auszug','OBI','',''],
+  ['ar','Antirutschmatte für Fächer und Auszug','OBI','','']]],
+ ['Küche, Wasser, Strom',[
+  ['sp','Spülbecken GN 1/3 mit Ablauf, Wasserhahn, Tauchpumpe 12 V, Trinkwasserschlauch, Abwasserschlauch, Schlauchschellen','Campingbedarf','',''],
+  ['fw',`1 Frischwasserkanister, höchstens ${g.cs-20} × ${g.qr-35} × 380 mm`,'Campingbedarf','',''],
+  ['aw',`1 Abwasserkanister, höchstens ${g.ck-20} × ${g.qr-35} × 400 mm`,'Campingbedarf','',''],
+  ['el','12-Volt-Anschluss mit Sicherung für Kühlbox und Pumpe, Versorgungsbatterie','Fachhandel','','']]],
+ ['Oberfläche',[
+  ['le','Holzleim D3, wasserfest','OBI','',''],['ol','Hartwachsöl oder Lack, Schleifpapier 120 und 180','OBI','','']]],
+ ['Schon vorhanden oder separat',[
+  ['kb','Kühlbox VEVOR NL40, 618 × 376 × 442 mm','vorhanden','',''],['eb',`${g.rows>1?3:1} × Eurobox 60 l, 600 × 400 × 320 mm`,'Bauhaus','',''],
+  ['ma',`Matratze geteilt in ${g.P/2} + ${g.P/2} + ${g.F} mm${g.notch?`, am Fußende links ausgeschnitten (${Math.round(g.n1)} × ${Math.round(g.n2)} mm)`:''}. Federkern lässt sich nicht teilen`,'Fachhandel','','']]],
+ ['Werkzeug, falls es fehlt',[
+  ['wz','Tauch- oder Handkreissäge mit Führungsschiene, Stichsäge, Akkuschrauber, Vorbohrer 2,5 mm mit Senker, Forstnerbohrer 35 mm, Zwingen, Gewindelehre, Messschieber','OBI','','']]]];
+ BUY=G;$('buy').innerHTML=`<div class="buyg">${G.map(([h,it])=>`<h3>${h}</h3>`+it.map(([k,t,w,u,n])=>`<label class="buyl"><input type="checkbox" data-buy="${k}"${S.buy&&S.buy[k]?' checked':''}><span>${t}${n?`<br><small style="color:var(--mut)">${n}</small>`:''}</span>${u?`<a class="wo obi" href="${u}" target="_blank" rel="noopener">OBI ↗</a>`:`<b class="wo${w==='OBI'?' obi':''}">${w}</b>`}</label>`).join('')).join('')}</div>`}
+let BUY=[];
 function okTxt(){const n=M.checks.filter(c=>c.ok).length;$('okmore').textContent=$('chk').classList.contains('all')?'Nur offene Punkte zeigen':`${n} von ${M.checks.length} Punkten passen. Alle zeigen`}
 function setPage(p,top){document.body.dataset.pg=p;document.querySelectorAll('#pnav button').forEach(b=>b.dataset.pg===p?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));try{history.replaceState(null,'','#'+p)}catch(e){}if(top!==false&&!DESK&&matchMedia('(max-width:1024px)').matches)scrollTo(0,0)}
 const VF=[['W','Breite innen, größte','Transporter-Datenblatt 2012–2023'],['WA','Breite zwischen den Radkästen','Transporter-Datenblatt 2012–2023'],['H','Höhe innen','Transporter-Datenblatt, Himmel kann niedriger sein'],['Ltop','Hecktür bis Rückenlehne, 2. Reihe','Annahme. Auf Höhe der Lehne messen'],['Lfront','Hecktür bis Lehne der Vordersitze','Annahme. Auf Betthöhe messen'],['seatH','Höhe der umgeklappten Bank','Annahme. Ab Fahrzeugboden'],['benchR','Wand Fahrerseite bis Außenkante Bank','Annahme. Mit Gurtschloss messen'],['acL','Klimakasten: Länge ab Hecktür','Annahme'],['acD','Klimakasten: Tiefe ab Seitenwand','Annahme. An der dicksten Stelle'],['acH','Klimakasten: Höhe','Annahme. Ab Fahrzeugboden'],['acR','Klimakasten nach Rückbau: Resthöhe','Nur Variante B. 0 heißt ganz entfernt'],['doorX','Hecktür bis Beginn Schiebetüröffnung','Annahme. Hintere Kante der Öffnung'],['doorW','Breite der Schiebetüröffnung','Datenblatt'],['archH','Höhe des Radkastens','Annahme'],['archX','Hecktür bis Radkasten','Annahme, nur für das Modell'],['archL','Länge des Radkastens','Annahme, nur für das Modell'],['belt','Höhe, ab der die Wand schräg wird','Annahme. Ab Fahrzeugboden'],['taper','Schräge der Wand bei 1300 mm Höhe','Annahme. Abstand nach innen']];
 const DF=[['mL','Matratze Länge'],['mW','Matratze Breite'],['mT','Matratze Dicke','Annahme, bitte prüfen'],['bedH','Betthöhe ohne Matratze'],['sH','Höhe Seitenschrank und Küche'],['kL','Länge der Küche'],['dg','Luft zwischen Küche und Schiebetür','Annahme. Türverkleidung prüfen'],['hH','Höhe Hochschrank'],['hL','Breite Hochschrank'],['gap','Luft zur Seitenwand'],['rg','Luft zur Hecktür']];
 const MODS={Boden:0xb98f58,Bettpodest:0xe6c48a,Heckauszug:0xd9a45d,Küche:0xd0683d,Hochschrank:0x7f9a9b,Seitenschrank:0x9fb5b2,Befestigung:0xb4c0c6};
-let S={p:{...DEF},m:{},fmt:'2500x1250',off:[],fx:{}};
+let S={p:{...DEF},m:{},fmt:'2500x1250',off:[],fx:{},buy:{}};
 try{let o=JSON.parse(localStorage.getItem(KEY));if(!o){o=JSON.parse(localStorage.getItem('camper-transit-1'));if(o&&o.p){delete o.p.sH;o.off=[]}}if(o&&o.p)S={...S,...o,p:{...DEF,...o.p}}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let M,state='drive',sel='Q1',ex=0,A={s:0,c:0,d:0};
@@ -339,7 +409,7 @@ function render(){M=build(S.p,S.fx);const[SW,SH]=S.fmt.split('x').map(Number);
  $('fix').innerHTML=M.pts.map(q=>{const sel=(k,o,v)=>`<select id="fx-${q.id}-${k}" data-fx="${q.id}" data-f="${k}" aria-label="${q.id} ${k==='art'?'Art':'Gewinde'}">${o.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('')}</select>`,num=(k,l)=>`<input type="number" step="1" min="0" max="3000" id="fx-${q.id}-${k}" data-fx="${q.id}" data-f="${k}" value="${q[k]}" aria-label="${q.id} ${l}">`,w=q.id[0]==='W';
   return`<tr class="${FXO.has(q.id)?'open':''}"><td data-l="Punkt"><button type="button" class="fxt" data-tog="${q.id}" aria-expanded="${FXO.has(q.id)}"><b>${q.id}</b> ${q.name}</button></td><td data-l="Art">${sel('art',w?['Karosseriegewinde','Einnietmutter']:['Freie Sitzaufnahme','Zurröse','Bohrung mit Gegenplatte'],q.art)}</td><td data-l="Gewinde">${sel('gw',['?','M6','M8','M10','M12'],q.gw)}</td><td data-l="Längs">${num('x','längs')}</td><td data-l="${w?'Höhe':'Quer'}"><span>${num('v',w?'Höhe':'quer')} ${w?'hoch':'quer'}</span></td><td data-l="Gemessen"><input type="checkbox" id="fx-${q.id}-m" data-fx="${q.id}" data-f="m" aria-label="${q.id} gemessen"${q.m?' checked':''}></td><td data-l="Ergebnis"><span class="${q.ok?'':'no'}">${q.msg}</span></td></tr>`}).join('');
  $('list').innerHTML=M.parts.map(q=>`<tr><td>${q.id}</td><td>${q.name}</td><td class="n">${q.n}</td><td class="n">${Math.max(q.w,q.h)} × ${Math.min(q.w,q.h)}</td><td class="n">${q.th}</td></tr>`).join('');
- $('hard').innerHTML=[`1 Paar Schwerlastauszüge für eine ${M.g.Lx} mm lange Wanne, höchstens ${M.g.P-20} mm lang, 19 mm Einbaubreite, mit Verriegelung, Tragkraft ab ${M.g.rows>1?150:100} kg`,'Kühlbox VEVOR NL40, 618 × 376 × 442 mm, 13,1 kg leer',`${M.g.rows>1?3:1} × Eurobox Bauhaus 60 l, 600 × 400 × 320 mm`,`1 Frischwasserkanister, höchstens ${M.g.cs-20} × ${M.g.qr-35} × 380 mm`,`1 Abwasserkanister, höchstens ${M.g.ck-20} × ${M.g.qr-35} × 400 mm`,'Spülbecken GN 1/3 mit Ablauf, Wasserhahn, Tauchpumpe 12 V, Trinkwasserschlauch, Abwasserschlauch, Schlauchschellen','2 Spanngurte für die Kanister, Zurrschienen für den Heckauszug','12-Volt-Anschluss mit Sicherung für Kühlbox und Pumpe, dazu eine Versorgungsbatterie, Platz ist im Seitenschrank','1 Klavierband 360 mm und 2 Klappkonsolen für den Tisch','4 Scharniere für die Klappen, 8 Scharniere für die Türen, Druckknopfverschlüsse',`${M.ang} Stahlwinkel mit einem Schenkel von mindestens 150 mm, 5 mm dick, für Wangen und Bodenschienen`,'Schrauben, Muttern und große Scheiben M8 für Winkel, Küchenboden und Seitenschrank, Güte 8.8','6 Schrauben für die Sitzaufnahmen und 6 für die Wandgewinde, Größe nach dem Einmessen','6 Abstandshülsen aus Metall, Längen stehen in der Befestigungstabelle','Spax 4 × 40 und 4 × 50, wasserfester Holzleim D3, Hartwachsöl oder Lack',`Matratze geteilt in ${M.g.P/2} + ${M.g.P/2} + ${M.g.F} mm${M.g.notch?`, am Fußende links ausgeschnitten (${Math.round(M.g.n1)} × ${Math.round(M.g.n2)} mm)`:''}. Federkern lässt sich nicht teilen`].map(x=>`<li>${x}</li>`).join('');
+ buyList(pk);
  scene3();pick(sel)}
 // 3D
 let R,sc,cam,ctl,van,fur,meshes=[],seats=[],dirty=1;const V3=(x,y,z)=>new THREE.Vector3(x,z,y);
@@ -461,6 +531,8 @@ $('m-copy').addEventListener('click',async e=>{const t=steps().map(s=>`${s.t}: $
 if(DESK){Object.keys(MODS).forEach(m=>OPEN.add(m));document.querySelectorAll('details.dsk').forEach(d=>d.open=true)}
 $('fix').addEventListener('click',e=>{const b=e.target.closest('[data-tog]');if(!b)return;const id=b.dataset.tog,o=!FXO.has(id);o?FXO.add(id):FXO.delete(id);b.closest('tr').classList.toggle('open',o);b.setAttribute('aria-expanded',o)});
 $('cards').addEventListener('toggle',e=>{const m=e.target.dataset&&e.target.dataset.m;if(m)e.target.open?OPEN.add(m):OPEN.delete(m)},true);
+$('buy').addEventListener('change',e=>{const k=e.target.dataset.buy;if(!k)return;S.buy=S.buy||{};if(e.target.checked)S.buy[k]=1;else delete S.buy[k];save()});
+$('buycopy').addEventListener('click',async e=>{const t=BUY.map(([h,it])=>h+'\n'+it.map(([k,x,w])=>`${S.buy&&S.buy[k]?'[x]':'[ ]'} ${x} (${w})`).join('\n')).join('\n\n');try{await navigator.clipboard.writeText(t);e.target.textContent='Kopiert'}catch(x){e.target.textContent='Kopieren nicht erlaubt'}setTimeout(()=>e.target.textContent='Liste kopieren',2500)});
 $('okmore').addEventListener('click',()=>{$('chk').classList.toggle('all');okTxt()});
 $('pnav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setPage(b.dataset.pg)});
 setPage(['modell','bretter','zuschnitt','befestigung','infos'].includes(location.hash.slice(1))?location.hash.slice(1):'modell',false);
