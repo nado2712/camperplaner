@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Camperplaner Transit Custom</title>
+<meta name="claude:search" content="Interaktiver 3D-Planer für einen Camperausbau im Ford Transit Custom Kombi L1H1 mit zweiter Sitzreihe. Ein Messassistent zeigt mit Skizzen, wo im Auto gemessen wird. Man stellt Fahrzeug- und Möbelmaße ein, schaltet zwischen Fahren, Schlafen, Kochen und Heckauszug um und bekommt bemaßte Brettzeichnungen, Zuschnittplan und Stückliste. Auch: Campervan-Konfigurator, Möbelbau, Schnittplan.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+/* VOICE everyday workshop tool
+   IDEA the workshop sheet that hangs beside the van: model on top, boards to saw below
+   PICTURE the live 3D van with every board
+   COLOUR white sheet, graphite stage, birch plywood, copper-orange paint of the van
+   TYPE Barlow Semi Condensed + Barlow
+   LAYOUT model left, measurements right; phone: title, model, controls */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#171b1c);--ink:light-dark(#1b2224,#eef0ee);--mut:light-dark(#566164,#a9b4b5);--line:light-dark(#c9cfcf,#3d4648);--soft:light-dark(#f2ead9,#25292a);--birch:light-dark(#ecd3a4,#8f7247);--acc:light-dark(#b83a12,#ff8a5c);--ok:light-dark(#23693f,#7ed09b);--stage:#2a3234}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,3.4vw,38px)}h2{font-size:28px}h3{font-size:18px}
+p{margin:0;max-width:70ch}
+.band{padding:clamp(24px,3vw,44px) max(3vw,16px)}
+.in{max-width:1400px;margin:auto}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:16px}
+.top p{color:var(--mut)}
+.work{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr);gap:20px;align-items:start}
+.left{position:sticky;top:12px}
+.stage{position:relative;height:min(66vh,620px);min-height:380px;background:var(--stage);border-radius:6px;overflow:hidden}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#fff;padding:20px;text-align:center}
+.views{position:absolute;left:10px;top:10px;display:flex;gap:4px;flex-wrap:wrap}
+.views button{background:#3d484b;color:#fff;border-color:#ffffff40}
+button,select,input[type=number]{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:5px;min-height:44px;padding:6px 14px}
+button{cursor:pointer;font-weight:500}button:hover{border-color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.seg{display:flex}.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:5px 0 0 5px}.seg button:last-child{border-radius:0 5px 5px 0}
+[aria-pressed=true]{background:var(--acc)!important;color:light-dark(#fff,#1b1008)!important;border-color:var(--acc)!important}
+.bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:10px}
+.bar label{display:inline-flex;align-items:center;gap:7px;min-height:36px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc);flex:none}input[type=range]{accent-color:var(--acc)}
+#sel{margin-top:10px;background:var(--soft);border-radius:6px;padding:12px 16px;min-height:74px}
+.chk{list-style:none;margin:8px 0 0;padding:0}.chk li{display:grid;grid-template-columns:62px 1fr;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:15px}
+.chk b{color:var(--ok)}.chk .bad b{color:var(--acc)}
+fieldset{border:0;padding:0;margin:20px 0 0}legend{font:700 18px "Barlow Semi Condensed",sans-serif;padding:0}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:2px 12px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.f small{display:block;color:var(--mut);font-size:13px;line-height:1.3}.f input[type=number]{width:100%;font-size:16px;text-align:right;padding:6px 8px}
+.f .m{font-size:13px;display:flex;gap:6px;align-items:center;min-height:30px}.f .m input{width:18px;height:18px}
+.warn{background:var(--acc);color:light-dark(#fff,#1b1008);padding:12px 16px;border-radius:6px;margin-bottom:16px;font-weight:500}
+.warn.done{background:var(--ok)}
+.head{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:end;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:26px 20px;margin:12px 0 34px}
+.card{border-top:2px solid var(--ink);padding-top:8px;break-inside:avoid}
+.card.on{border-color:var(--acc)}.card header{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.card p{font-size:14px;color:var(--mut)}.card svg{display:block;width:100%;height:auto;margin:4px 0}
+.card button{min-height:36px;padding:2px 10px;font-size:14px;margin-top:6px}
+svg text{fill:var(--ink);font-family:Barlow,sans-serif}
+.tint{background:var(--soft)}
+.sheets{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:22px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px}#m-count{color:var(--mut);white-space:nowrap}
+.sk{margin:12px 0;background:var(--soft);border-radius:6px;padding:8px}.sk svg{display:block;width:100%;height:auto}.sk text{font-family:Barlow,sans-serif}
+.mdl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0}.mdl dt{font-weight:600}.mdl dd{margin:0}
+.mtip{margin-top:10px;color:var(--mut);font-size:15px}.mrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:16px;padding:12px 14px;border:2px solid var(--acc);border-radius:6px}
+.mrow label{font-weight:600}.mval{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}#m-in{width:120px;font-size:22px;font-weight:600;text-align:right;min-height:48px;font-family:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:4px 10px}#m-src{font-size:14px;color:var(--mut)}
+.mbtn{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#m-ok{background:var(--acc);color:light-dark(#fff,#1b1008);border-color:var(--acc)}#m-eff{margin-top:10px;font-size:15px}
+.mlist{list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.mlist button{width:100%;min-height:40px;text-align:left;font-size:14px;padding:4px 10px}.mlist .on{border-color:var(--acc);border-width:2px}.mlist .ok::before{content:"✓ ";color:var(--ok);font-weight:700}
+#fix input[type=number]{width:92px;font-size:16px;text-align:right;padding:6px 8px}#fix select{font-size:16px;padding:6px;max-width:100%}#fix td{vertical-align:middle}#fix .no{color:var(--acc);font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px 44px}.two ol,.two ul{padding-left:20px;margin:10px 0 0}.two li{margin-bottom:8px}
+a{color:var(--acc)}
+@media(max-width:820px){.work,.two{grid-template-columns:minmax(0,1fr)}.left{position:static}.stage{height:56vh}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:100px 1fr;border:0;padding:3px 0;align-items:center}.stack td::before{content:attr(data-l)}.seg{width:100%}.seg button{flex:1;padding:6px 8px}}
+@media print{:root{color-scheme:light}.work,.noprint,button{display:none!important}.band{padding:8px 0}.grid{grid-template-columns:1fr 1fr}.tint{background:none}h2{break-after:avoid}@page{size:A4;margin:12mm}}
+</style></head><body>
+<main>
+<section class="band"><div class="in">
+<div class="top"><div><h1>Camperplaner Transit Custom Kombi L1H1</h1><p>Doppelsitzbank bleibt, Küche an der Schiebetür, Matratze <span id="mtxt"></span> cm.</p><p id="vtxt"></p></div>
+<div style="display:flex;flex-wrap:wrap;gap:10px"><div class="seg noprint" id="vars" role="group" aria-label="Variante"><button id="var-A" data-var="A">Variante A</button><button id="var-B" data-var="B">Variante B</button></div><div class="seg noprint" id="states"><button id="st-drive" data-s="drive">Fahren</button><button id="st-sleep" data-s="sleep">Schlafen</button><button id="st-cook" data-s="cook">Kochen</button><button id="st-load" data-s="load">Auszug</button></div></div></div>
+<div class="work"><div class="left">
+<div class="stage" id="stage"><div id="load">3D-Modell wird geladen …</div><div class="views"><button id="v-iso" data-v="iso">3D</button><button id="v-top" data-v="top">Oben</button><button id="v-side" data-v="side">Seite</button><button id="v-rear" data-v="rear">Heck</button><button id="v-door" data-v="door">Schiebetür</button></div></div>
+<div class="bar"><label for="ex">Zerlegen <input type="range" id="ex" min="0" max="100" value="0"></label><span id="mods" class="bar" style="margin:0"></span></div>
+<div id="sel" aria-live="polite"></div><p style="font-size:14px;color:var(--mut);margin-top:8px">Kugeln sind Befestigungspunkte: gelb noch zu messen, grün gemessen, rot passt nicht.</p>
+</div>
+<div><div class="seg" id="tabs" role="tablist" style="margin-bottom:18px"><button id="tab-chk" data-t="chk" role="tab">Prüfen und einstellen</button><button id="tab-mess" data-t="mess" role="tab">Nachmessen</button></div>
+<div id="pane-chk"><h2>Passt es?</h2><ul class="chk" id="chk"></ul><form id="form"></form><button id="reset" type="button" style="margin-top:14px">Alle Maße zurücksetzen</button></div>
+<div id="pane-mess" hidden><div class="mhead"><h2 id="m-title"></h2><span id="m-count"></span></div>
+<figure class="sk" id="m-sk"></figure>
+<dl class="mdl" id="m-how"></dl>
+<p class="mtip" id="m-tip"></p>
+<div class="mrow"><label for="m-in" id="m-lab">Gemessen</label><span class="mval"><input type="number" id="m-in" inputmode="numeric" min="0" max="4000" step="1"> mm</span><span id="m-src"></span></div>
+<div class="mbtn"><button type="button" id="m-back">Zurück</button><button type="button" id="m-ok">Übernehmen und weiter</button><button type="button" id="m-skip">Überspringen</button></div>
+<p id="m-eff" aria-live="polite"></p>
+<h3 style="margin-top:22px">Alle Messstellen</h3><ol class="mlist" id="m-list"></ol>
+<button type="button" id="m-copy" style="margin-top:12px">Messwerte kopieren</button></div></div>
+</div></div></section>
+<section class="band tint" id="befestigung"><div class="in"><div class="head"><div><h2>Befestigung an der Karosserie</h2><p>Wie bei Movovan halten Boden und Seitenwand die Möbel gemeinsam. Am Boden tragen Stahlschienen auf freien Sitzaufnahmen, an der Wand Schrauben in Fords Karosseriegewinden.</p></div></div>
+<p style="margin-bottom:12px">Die Positionen sind Zielpunkte, keine Ford-Angaben. Suchen Sie das nächstliegende Gewinde, messen Sie es ein, und der Planer setzt die Bohrung in die Zeichnung. Längs misst ab Hecktür. Quer misst ab Wand der Fahrerseite, Höhe ab Fahrzeugboden.</p>
+<table class="stack"><thead><tr><th>Punkt</th><th>Art</th><th>Gewinde</th><th>Längs</th><th>Quer / Höhe</th><th>Gemessen</th><th>Ergebnis</th></tr></thead><tbody id="fix"></tbody></table>
+<div class="two" style="margin-top:24px"><div><h3>So wird verschraubt</h3><ol>
+<li>Freie Sitzaufnahmen reinigen, Gewinde mit einer passenden Schraube von Hand prüfen. Nie mit Gewalt eindrehen.</li>
+<li>Stahlschienen direkt auf den Fahrzeugboden schrauben. Kein Holz dazwischen, sonst lockert sich die Verbindung.</li>
+<li>Jede Wange mit einem Stahlwinkel und M8-Schrauben an beide Schienen setzen.</li>
+<li>Küchenboden auf die Küchenschiene schrauben, Küche und Seitenschrank mit vier M6-Schrauben verbinden.</li>
+<li>Leisten an den Wandgewinden anschrauben, den Abstand mit Metallhülsen füllen. Nicht gegen die Verkleidung ziehen.</li>
+<li>Schrauben gegen Lösen sichern, nach 100 km und vor jeder Reise nachprüfen.</li></ol></div>
+<div><h3>Grenzen</h3><ul>
+<li>Die Wandgewinde sichern gegen Kippen und Klappern. Die Hauptlast gehört in den Boden.</li>
+<li>Schrauben der genutzten Sitzbank und der Gurte bleiben unberührt.</li>
+<li>Fehlt eine Sitzaufnahme, wählen Sie „Bohrung mit Gegenplatte“. Vorher von unten auf Tank, Leitungen und Kabel prüfen.</li>
+<li>Gewindegröße, Schraubenlänge und Anzugsmoment am Fahrzeug oder bei Ford klären.</li>
+<li>Der Planer prüft nur die Lage, nicht die Festigkeit. Die beurteilt die Prüfstelle.</li></ul></div></div></div></section>
+<section class="band" id="bretter"><div class="in"><div class="warn" id="warn"></div><div id="warnbtn" class="noprint" style="margin:-8px 0 18px"><button type="button" id="go-mess">Messassistent öffnen</button></div>
+<div class="head"><div><h2>Bretter</h2><p>Maße in mm. Bei Ausschnitten zählt die untere und linke Bemaßung immer ab der linken unteren Ecke.</p></div><button id="print" type="button">Zeichnungen drucken</button></div><div id="cards"></div></div></section>
+<section class="band tint"><div class="in"><div class="head"><div><h2>Zuschnittplan</h2><p id="sheetinfo"></p></div></div><div class="sheets" id="sheets"></div></div></section>
+<section class="band"><div class="in"><div class="head"><h2>Stückliste</h2><button id="copy" type="button">Liste kopieren</button></div><div class="scroll"><table><thead><tr><th>Nr.</th><th>Brett</th><th class="n">Stück</th><th class="n">Länge × Breite</th><th class="n">Dicke</th></tr></thead><tbody id="list"></tbody></table></div>
+<h3 style="margin-top:28px">Beschläge und Zukauf</h3><ul id="hard"></ul></div></section>
+<section class="band tint"><div class="in two">
+<div><h2>Bauablauf</h2><ol>
+<li>Alle Fahrzeugmaße nehmen und oben eintragen. Seitenwand, hintere Säule, Klimakasten und Schiebetür mit Pappe abformen.</li>
+<li>H1, H2, S1, Q1 und die Ecke von B1 zuerst aus Pappe schneiden und im Auto anhalten. Erst danach Holz sägen.</li>
+<li>Freie Sitzaufnahmen und Wandgewinde einmessen und in die Befestigungstabelle eintragen. Dann Stahlschienen anschrauben und Bodenplatten einlegen.</li>
+<li>Wangen und Traversen verschrauben, dann Führungsleisten und Holme einsetzen. Die Holme müssen leicht laufen.</li>
+<li>Schwerlastauszüge montieren, Auszugwanne einhängen, mit Kühlbox und voller Eurobox testen.</li>
+<li>Hochschrank und Seitenschrank bauen und mit dem Podest verschrauben.</li>
+<li>Küche anschrauben, Schiebetür mehrmals ganz schließen. Erst dann Spüle, Pumpe und Schläuche einbauen und auf Dichtheit prüfen.</li>
+<li>Deckplatten auflegen, Schaum der Matratze teilen, Probeliegen.</li>
+<li>Alles zerlegen, Kanten runden, ölen oder lackieren, endgültig verschrauben.</li></ol></div>
+<div><h2>Was von THE ONE übernommen ist</h2><ul>
+<li>Bettfläche über der umgeklappten Sitzreihe mit geteilter Matratze</li>
+<li>Schrankzeile auf der Beifahrerseite, Hochschrank in der Heckecke mit Fächern vom Heck aus</li>
+<li>Küche, die teils in der Schiebetür steht, mit Klapptisch</li><li>Heckauszug für Boxen</li></ul>
+<h3 style="margin-top:20px">Was anders ist</h3><p style="margin-top:6px">Auf den Fotos von THE ONE steht die Sitzbank weit hinten. Ihre Bank bleibt direkt hinter den Vordersitzen. Deshalb liegt das Podest hinter der Bank, und der Seitenschrank neben dem Bett öffnet nach oben. Die Küche davor öffnet nach innen und ist hinten offen zur Schiebetür. Die Befestigung folgt dem Prinzip, das im <a href="https://camperwerkstatt.fm/folgen/35-basisfahrzeug-ford-transit/">Podcast mit Movovan</a> beschrieben ist. Die Stahlschienen sind ein eigener Vorschlag, Movovan nutzt am Boden Einschraubmuttern. Die Bauweise ist aus den <a href="https://movovan.com/the-one">Fotos des Herstellers</a> abgeleitet, Maße nennt er nicht.</p>
+<h3 style="margin-top:20px">Vor dem Einbau klären</h3><ul>
+<li>Feste Einbauten und ihre Befestigung vorab mit TÜV oder DEKRA besprechen.</li>
+<li>Gurte, Gurtschlösser und Sitzverriegelung müssen frei bleiben. Ladung hinter den Sitzen sichern, auch Matratze und Frontplatte.</li>
+<li>Vor jedem Bohren in den Boden von unten prüfen, ob Tank oder Leitungen im Weg sind.</li>
+<li>Variante B: Den Rückbau des Klimakastens macht ein Fachbetrieb für Kfz-Klimatechnik. Er saugt das Kältemittel ab und verschließt die Leitungen. Klären Sie, ob die Heizung hinten erhalten bleibt und was das für die Zulassung bedeutet.</li>
+<li>Lüftungsgitter und Leitungen des Klimakastens frei halten, rundum sind 30 mm Luft eingeplant. Das Kältemittel darf nur ein Fachbetrieb ablassen.</li>
+<li>Die Küche verengt den Einstieg zur Sitzbank. Den verbleibenden Ausstieg beim Prüftermin mit ansprechen.</li>
+<li>Die Kühlbox im Betrieb nicht mit Gepäck zustellen, sie braucht Luft für den Kompressor.</li>
+<li>Kocher nur bei ganz offener Schiebetür nutzen, nie beim Schlafen oder zum Heizen: Erstickungs- und Brandgefahr. Sicherer ist es, ihn draußen aufzustellen.</li></ul></div></div></section>
+</main>
+<script>
+/*CORE*/
+const DEF={W:1775,WA:1392,H:1406,Ltop:1370,Lfront:2300,seatH:580,benchR:1040,acL:450,acD:260,acH:850,acR:600,var:'A',doorX:1400,doorW:1030,archH:300,archX:450,archL:800,belt:850,taper:130,mL:1900,mW:1300,mT:100,bedH:680,sH:800,kL:650,dg:60,hH:1250,hL:400,gap:30,rg:30,rows:2};
+const FZ=12,COOL=[618,376,442],EURO=[600,400,320];
+function build(p,fx={}){
+ const t=15,td=18,tb=27,fl=Math.floor,ce=Math.ceil,parts=[];
+ const aw=(p.W-p.WA)/2,x0=p.rg,P=Math.max(700,fl((p.Ltop-x0-40)/10)*10),F=Math.max(50,p.mL-P),hw=p.bedH-td,xe=x0+P;
+ const add=(id,mod,name,th,pl,w,h,o,x={})=>{w=Math.max(20,Math.round(w));h=Math.max(20,Math.round(h));
+  parts.push({id,mod,name,th,pl,w,h,poly:(x.poly||[[0,0],[w,0],[w,h],[0,h]]).map(a=>a.map(Math.round)),holes:(x.holes||[]).filter(q=>q[2]>30&&q[3]>25).map(q=>q.map(Math.round)),inst:o,mo:x.mo,note:x.note||'',n:o.length,dr:[],idr:{}})};
+ const y0=p.gap,ys=y0+p.mW+10;
+ // Boden
+ const f2=xe/2,fw=p.WA-10,fa=p.acL+10,fb=Math.max(0,p.acD+10-aw-5),fn=fb>0&&p.acL>0&&fa<f2-50;
+ add('F1','Boden','Bodenplatte Heck',12,'xy',f2-2,fw,[[0,aw+5,-12]],{poly:fn?[[fa,0],[f2-2,0],[f2-2,fw],[0,fw],[0,fb],[fa,fb]]:null,note:'Ecke frei für den Klimakasten. Zurrösen und Schraubpunkte am Fahrzeug anzeichnen.'});
+ add('F2','Boden','Bodenplatte Mitte',12,'xy',f2-2,fw,[[f2,aw+5,-12]],{note:'Zurrösen und Schraubpunkte am Fahrzeug anzeichnen.'});
+ add('F3','Boden','Bodenplatte Küche',12,'xy',(p.var==='B'?Math.max(xe,p.doorX-20):xe)-xe+p.kL,p.W-aw-5-ys+280,[[xe+2,ys-280,-12]],{note:'Vor dem Sägen mit Sitzbankfuß und Trittstufe der Schiebetür abgleichen.'});
+ // Podest
+ const VB=p.var==='B',acHe=VB?Math.min(p.acH,p.acR):p.acH,acT=acHe-FZ,acOn=p.acL>0&&p.acD>0&&acHe>0,nt=acOn&&acT>hw-10,n1=p.acL+30-x0,n2=p.acD+30-y0,dw=P/2-2,notch=nt&&n2>0&&n1>0;
+ const yL=Math.max(ce(aw)+10,acOn&&acHe>40?p.acD+30:0),yR=y0+p.mW-t;let B=878;const r2=yR-(yL+t+B)-t,mid=r2>=90,b2=mid?r2:0;if(!mid)B=yR-yL-t;const yM=yL+t+B,wIn=B-68;
+ add('B1','Bettpodest','Deckplatte Heck',td,'xy',dw,p.mW,[[x0,y0,hw]],{poly:notch?[[n1,0],[dw,0],[dw,p.mW],[0,p.mW],[0,n2],[n1,n2]]:null,note:(notch?'Ecke frei für den Klimakasten. ':'')+'Lüftungslöcher Ø 30 im Raster von etwa 150 bohren, 100 Abstand zum Rand.'});
+ add('B2','Bettpodest','Deckplatte Mitte',td,'xy',dw,p.mW,[[x0+P/2+2,y0,hw]],{note:'Lüftungslöcher wie bei B1.'});
+ add('B3','Bettpodest','Frontplatte',td,'xy',F-2,p.mW,[[xe+2,y0,hw]],{mo:['front'],note:'Liegt nachts auf den Holmen über der umgeklappten Bank, beim Fahren auf den Deckplatten.'});
+ add('B4','Bettpodest','Wange',t,'xz',P,hw,(mid?[yL,yM,yR]:[yL,yR]).map(y=>[x0,y,0]),{holes:[[150,200,P-300,hw-400]],note:'Ausschnitt spart Gewicht, Ecken mit Radius 50. Unten mit Winkeln befestigen.'});
+ const nz=48,nb=tb+3,xm=[x0+P/2-9,xe-td];
+ const two=w=>[[0,0],[w,0],[w,nz],[w-nb,nz],[w-nb,120],[nb,120],[nb,nz],[0,nz]];
+ add('B5','Bettpodest','Traverse breit, mit Kerbe',td,'yz',B,120,xm.map(x=>[x,yL+t,hw-120]),{poly:mid?[[0,0],[B,0],[B,120],[nb,120],[nb,nz],[0,nz]]:two(B),note:'Durch die Kerbe läuft der Holm.'});
+ add('B6','Bettpodest','Traverse breit, Heck',td,'yz',B,120,[[x0,yL+t,hw-120]]);
+ if(mid){add('B7','Bettpodest','Traverse schmal, mit Kerben',td,'yz',b2,120,xm.map(x=>[x,yM+t,hw-120]),{poly:two(b2),note:'Durch die Kerben laufen mittlerer und rechter Holm.'});
+ add('B8','Bettpodest','Traverse schmal, Heck',td,'yz',b2,120,[[x0,yM+t,hw-120]])}
+ const yb=mid?[yL+t+1,yM+t+1,yR-tb-1]:[yL+t+1,yR-tb-1];
+ add('B9','Bettpodest','Auszugholm',tb,'xz',P-40,70,yb.map(y=>[x0+40,y,hw-71]),{mo:yb.map(()=>'beam'),note:'Hartholz, zum Beispiel Buche oder Esche. Laufflächen wachsen, Endanschlag vorsehen.'});
+ const gi=[];yb.forEach(y=>gi.push([x0+td+1,y,hw-99],[x0+P/2+10,y,hw-99]));
+ add('B10','Bettpodest','Führungsleiste',tb,'xz',P/2-29,27,gi,{note:'An die Wange leimen und schrauben, trägt den Holm.'});
+ const cw=yL-y0-20;if(cw>60)add('B11','Bettpodest','Konsole zur Seitenwand',t,'yz',cw,180,[Math.max(x0+20,p.acL+50),x0+P/2+60,xe-60].map(x=>[x,y0+20,hw-180]),{poly:[[cw-30,0],[cw,0],[cw,180],[0,180],[0,140]],note:'Stützt das Bett über dem Radkasten, an die linke Wange schrauben.'});
+ const wl=Math.max(x0+20,p.acL+50);if(cw>60)add('B12','Bettpodest','Wandleiste Fahrerseite',t,'xz',xe-wl-10,80,[[wl,y0+5,hw-80]],{note:'An die Konsolen schrauben, dann mit Abstandshülsen an die Gewinde der Seitenwand.'});
+ // Auszug
+ const rows=p.rows>1&&1280<=P-20?2:1,Lx=40+630+(rows-1)*610,dy=yL+t+19,dx=x0+10;
+ add('D1','Heckauszug','Wannenboden',t,'xy',Lx,wIn,[[dx,dy+t,20]],{mo:['drawer'],note:'Zurrschienen für Kühlbox und Euroboxen aufschrauben.'});
+ add('D2','Heckauszug','Wannenseite',t,'xz',Lx,100,[[dx,dy,20],[dx,dy+t+wIn,20]],{mo:['drawer','drawer'],note:'Außen sitzt der Schwerlastauszug, 19 mm Einbaubreite je Seite.'});
+ add('D3','Heckauszug','Wannenstirn',t,'yz',wIn,85,[[dx,dy+t,35],[dx+Lx-t,dy+t,35]],{mo:['drawer','drawer'],holes:[[wIn/2-60,35,120,30]]});
+ // Beifahrerseite
+ const D=Math.max(200,fl(p.W-p.gap-ys)),nw=Math.max(0,ce(D-(p.W-aw-10-ys))),nh=ce(p.archH-FZ+10),belt=p.belt-FZ,k=p.taper/Math.max(50,1300-p.belt);
+ const dep=z=>fl(z<=belt?D:D-(z-belt)*k),lim=(p.W+1400)/2-ys;
+ const side=h=>{const q=[[0,0],[D-nw,0],[D-nw,nh],[D,nh]];if(h>belt)q.push([D,belt],[dep(h),h]);else q.push([D,h]);q.push([0,h]);return q};
+ const zU=p.bedH+p.mT+10,iw=p.hL-2*t,hH=p.hH,nd='Rückseite nach Pappschablone an die Wand anpassen.',hx=x0+t,zm=Math.round((zU+hH)/2);
+ const xR=VB?Math.max(xe,p.doorX-20):x0+p.hL,Li=xR-x0-2*t,nB=VB?Math.max(1,ce((Li+t)/715)):1,bw=fl((Li-(nB-1)*t)/nB),bx=[...Array(nB)].map((_,i)=>x0+t+i*(bw+t)),op=w=>[[30,40,Math.min(D-nw,w)-60,nh-80],[30,nh+45,Math.min(D,w)-50,zU-nh-90]];
+ add('H1','Hochschrank','Seite zum Heck',t,'yz',D,hH,[[x0,ys,0]],{poly:side(hH),holes:op(lim),note:'Zwei Öffnungen, vom Heck aus erreichbar. '+nd});
+ add('H2','Hochschrank',VB?'Seite zur Küche':'Seite zum Seitenschrank',t,'yz',D,hH,[[xR-t,ys,0]],{poly:side(hH),note:nd+(VB?' Kann das hintere Seitenfenster teilweise verdecken.':'')});
+ if(nB>1)add('H11','Hochschrank','Zwischenwand',t,'yz',D,hH,bx.slice(1).map(x=>[x-t,ys,0]),{poly:side(hH),holes:op(D),note:'Die Öffnungen ergeben unten einen durchgehenden Stauraum, vom Heck aus zu beladen. '+nd});
+ const BI=y=>bx.map(x=>[x,y[0],y[1]]),hz=hH-zU-2*t-4;
+ add('H3','Hochschrank','Boden',t,'xy',bw,D-nw-t,BI([ys+t,0]));
+ add('H4','Hochschrank','Fach über Radkasten',t,'xy',bw,D-t,BI([ys+t,nh]));
+ add('H5','Hochschrank','Fach über Matratze',t,'xy',bw,dep(zU+t),BI([ys,zU]));
+ add('H6','Hochschrank','Oberes Fach',t,'xy',bw,dep(zm+t)-t-4,BI([ys+t+4,zm]));
+ add('H7','Hochschrank','Deckel',t,'xy',bw,dep(hH),BI([ys,hH-t]));
+ add('H8','Hochschrank','Blende neben dem Bett',t,'xz',bw,zU,BI([ys,0]));
+ add('H9','Hochschrank','Tür oben',t,'xz',bw-4,hz,bx.map(x=>[x+2,ys,zU+t+2]),{holes:[[(bw-4)/2-45,hz-60,90,28]],note:'Verschluss mit Druckknopf, damit sie beim Fahren zu bleibt.'});
+ add('H10','Hochschrank','Rückleiste oben',t,'xz',bw,80,BI([ys+dep(hH)-t,hH-t-80]),{note:'Kippsicherung. Wird an ein Gewinde in der Seitenwand geschraubt.'});
+ const SL=Math.max(300,P-p.hL),sx=xe-SL,sh=p.sH-t,iw2=SL-2*t,c1=fl((iw2-t)/2);
+ if(!VB){
+ add('S1','Seitenschrank','Seite',t,'yz',D,sh,[[sx,ys,0],[xe-t,ys,0]],{poly:side(sh),note:nd});
+ add('S2','Seitenschrank','Boden',t,'xy',iw2,D-nw-t,[[sx+t,ys+t,0]]);
+ add('S3','Seitenschrank','Radkasten, senkrecht',t,'xz',iw2,nh-t,[[sx+t,ys+D-nw-t,t]]);
+ add('S4','Seitenschrank','Radkasten, waagerecht',t,'xy',iw2,nw+t,[[sx+t,ys+D-nw-t,nh]]);
+ add('S5','Seitenschrank','Front neben dem Bett',t,'xz',iw2,sh,[[sx+t,ys,0]]);
+ const ph=sh-t,db=dep(sh-80)-t,ut=dep(sh)-2*t-1,a=D-nw-2*t;
+ add('S6','Seitenschrank','Trennwand',t,'yz',db,ph,[[sx+t+c1,ys+t,t]],{poly:[[0,0],[a,0],[a,nh],[db,nh],[db,ph-81],[ut,ph-81],[ut,ph],[0,ph]]});
+ add('S7','Seitenschrank','Rückleiste',t,'xz',iw2,80,[[sx+t,ys+dep(sh)-t,sh-80]],{note:'Trägt die Scharniere der Klappen und wird an die Gewinde der Seitenwand geschraubt.'});
+ add('S8','Seitenschrank','Klappe',t,'xy',SL/2-1,dep(sh+t),[[sx,ys,sh],[sx+SL/2+1,ys,sh]],{note:'Grifföffnung Ø 35 nahe der Vorderkante.'})}
+ const ld=dep(sh+t),l1=SL/2-1;
+ // Küche an der Schiebetür
+ const qx=(VB?xR:xe)+2,kL=p.kL,qi=kL-2*t,DQ=Math.max(200,D-Math.max(0,p.dg-p.gap)),dq=z=>dep(z)-(D-DQ),cs=350,ck=qi-t-cs,xs=qx+t+ck+t,zk=sh-130,zf=430;
+ const sq=sh>belt?[[0,0],[DQ,0],[DQ,belt],[dq(sh),sh],[0,sh]]:null,qr=dq(sh)-t;
+ add('Q1','Küche','Seite',t,'yz',DQ,sh,[[qx,ys,0],[qx+kL-t,ys,0]],{poly:sq,note:'Steht teils in der Schiebetüröffnung. Türverkleidung und Dichtung müssen frei bleiben.'});
+ add('Q2','Küche','Boden',t,'xy',qi,DQ,[[qx+t,ys,0]],{note:'Unter den Kanistern mit Siegel oder Wanne gegen Wasser schützen.'});
+ add('Q3','Küche','Trennwand',t,'yz',qr-t,sh-t,[[qx+t+ck,ys+t,t]],{holes:[[qr-t-100,sh-260,60,60]],note:'Durch die Öffnung läuft der Frischwasserschlauch zum Hahn.'});
+ add('Q4','Küche','Rückleiste',t,'xz',qi,80,[[qx+t,ys+qr,t],[qx+t,ys+qr,sh-80]],{note:'Unten hält sie die Kanister. Dazwischen bleibt die Rückseite offen, so sind sie durch die Schiebetür erreichbar.'});
+ add('Q5','Küche','Kocherboden',t,'xy',cs,qr-t,[[xs,ys+t,zk]],{note:'Mit Alublech belegen. Platz für einen Kocher bis 340 mm Breite.'});
+ add('Q6','Küche','Fach über Frischwasser',t,'xy',cs,qr-t,[[xs,ys+t,zf]]);
+ add('Q7','Küche','Tür Abwasser und Spüle',t,'xz',ck-4,sh-t-4,[[qx+t+2,ys,t+2]],{holes:[[ck/2-47,sh-100,90,28]]});
+ add('Q8','Küche','Türflügel Frischwasser',t,'xz',cs/2-3,zk-t-4,[[xs+2,ys,t+2],[xs+cs/2+1,ys,t+2]],{holes:[[cs/4-31,zk-90,60,28]],note:'Zwei schmale Flügel, weil neben der Sitzbank wenig Platz ist.'});
+ add('Q9','Küche','Blende Kocher',t,'xz',cs,130,[[xs,ys,zk]]);
+ const q1=t+ck+7,qd=dq(sh+t);
+ add('Q10','Küche','Arbeitsplatte mit Spüle',t,'xy',q1,qd,[[qx,ys,sh]],{holes:[[t+(ck-160)/2,(qd-305)/2,160,305]],note:'Ausschnitt für ein Becken GN 1/3 (325 × 176). Vor dem Sägen am Becken prüfen.'});
+ add('Q11','Küche','Abdeckung Kocher',t,'xy',kL-q1-2,qd,[[qx+q1+2,ys,sh]],{mo:['qlid'],note:'Lose aufgelegt und gesichert. Beim Kochen ganz abnehmen.'});
+ add('Q12','Küche','Klapptisch',t,'yz',qd,380,[[qx+kL,ys,sh-380]],{mo:['table'],note:'Klavierband an der Oberkante der vorderen Seite, zwei Klappkonsolen.'});
+ // Befestigung
+ const G=i=>parts.find(q=>q.id===i),yk=ys+Math.round(DQ*.4),pts=[
+ ['A1','Boden','Podest, vorn links',1040,450],['A2','Boden','Podest, vorn rechts',1040,1050],['A3','Boden','Podest, hinten links',720,450],['A4','Boden','Podest, hinten rechts',720,1050],
+ ['A5','Boden','Küche, hinten',qx+200,yk],['A6','Boden','Küche, vorn',qx+kL-200,yk],
+ ['W1','Wand rechts','Hochschrank oben',bx[0]+bw/2,hH-t-40+FZ]].concat(VB?[['W2','Wand rechts','Hochschrank Mitte',bx[fl(nB/2)]+bw/2,hH-t-40+FZ],['W3','Wand rechts','Hochschrank vorn',bx[nB-1]+bw/2,hH-t-40+FZ]]:[['W2','Wand rechts','Seitenschrank hinten',sx+SL*.25,sh-40+FZ],['W3','Wand rechts','Seitenschrank vorn',sx+SL*.8,sh-40+FZ]],[['W4','Wand rechts','Küche, hintere Türsäule',qx+50,sh-40+FZ],
+ ['W5','Wand links','Bett hinten',wl+120,hw-40+FZ],['W6','Wand links','Bett vorn',xe-130,hw-40+FZ]]).map(a=>{const u=fx[a[0]]||{};return{id:a[0],ort:a[1],name:a[2],x:Math.round(u.x??a[3]),v:Math.round(u.v??a[4]),art:u.art||(a[0][0]==='A'?'Freie Sitzaufnahme':'Karosseriegewinde'),gw:u.gw||'?',m:!!u.m,ok:true,msg:''}});
+ const pt=i=>pts.find(q=>q.id===i),no=(q,m)=>{q.ok=false;q.msg=m},dia=q=>(q.gw==='?'?10:+q.gw.slice(1))+1;
+ const wy=[yL-30].concat(mid?[yM+t+30]:[],[yR-30]),r0=yL-60,r1=Math.min(ys+D-nw-30,aw+5+fw-25),rails=[];
+ [['E1','vorn','A1','A2'],['E2','hinten','A3','A4']].forEach(([id,n,i,j])=>{const a=pt(i),b=pt(j),xr=Math.round((a.x+b.x)/2);
+  add(id,'Befestigung','Bodenschiene '+n,8,'yz0',50,r1-r0,[[xr-25,r0,-12]],{note:'Liegt direkt auf dem Fahrzeugboden in der Aussparung der Bodenplatte. Wangen und Seitenschrank werden daran verschraubt.'});const q=G(id);q.pl='xy';
+  const F=[['F1',0],['F2',f2]].find(z=>xr-27>z[1]+15&&xr+27<z[1]+f2-17);if(F)G(F[0]).holes.push([xr-27-F[1],r0-2-aw-5,54,r1-r0+4].map(Math.round));
+  [a,b].forEach(z=>{q.dr.push([z.x-xr+25,z.v-r0,dia(z)]);if(!F)no(z,'Schiene liegt auf der Fuge der Bodenplatten. Fuge verschieben.');else if(Math.abs(a.x-b.x)>10)no(z,`${i} und ${j} liegen ${Math.abs(a.x-b.x)} mm versetzt. Breitere Schiene oder Adapterplatte nötig.`);else if(z.v<r0+20||z.v>r1-20)no(z,'Punkt liegt außerhalb der Schiene.');else if(p.acL>0&&xr-30<p.acL&&r0<p.acD)no(z,'Schiene stößt an den Klimakasten.');
+   else{const c=[yL,yR].concat(mid?[yM]:[]).some(y=>z.v>y-20&&z.v<y+t+20)||wy.some(y=>Math.abs(y-z.v)<30);if(c)no(z,'Schraube stößt an eine Wange oder einen Winkel. Versetzte Lasche nötig.');else z.msg='Passt in die Schiene.'}});
+  wy.forEach(y=>q.dr.push([25,y-r0,9]));const sv=ys+t+90,cb=G(VB?'H3':'S2');if(sv<r1-15&&cb){const ii=cb.inst.findIndex(o=>xr>o[0]+20&&xr<o[0]+cb.w-20);if(ii>=0){q.dr.push([25,sv-r0,9]);(cb.idr[ii]=cb.idr[ii]||[]).push([xr-cb.inst[ii][0],sv-ys-t,9])}}
+  if(xr>x0+40&&xr<xe-40)G('B4').dr.push([xr-x0-20,135,9],[xr-x0+20,135,9]);else[a,b].forEach(z=>no(z,'Schiene liegt nicht unter dem Podest.'));rails.push(xr)});
+ {const a=pt('A5'),b=pt('A6'),yr=Math.round((a.v+b.v)/2),e0=qx+20,e1=qx+kL-20,fx3=xe+2;add('E3','Befestigung','Küchenschiene',8,'xy',e1-e0,50,[[e0,yr-25,-12]],{note:'Liegt direkt auf dem Fahrzeugboden. Der Küchenboden wird mit flachen Schraubenköpfen daran verschraubt.'});const q=G('E3'),F=G('F3'),hy=yr-27-(ys-280);
+  if(hy>15&&hy+54<F.h-15)F.holes.push([e0-2-fx3,hy,e1-e0+4,54].map(Math.round));
+  [a,b].forEach(z=>{q.dr.push([z.x-e0,z.v-yr+25,dia(z)]);if(Math.abs(a.v-b.v)>10)no(z,`A5 und A6 liegen ${Math.abs(a.v-b.v)} mm versetzt. Breitere Schiene oder Adapterplatte nötig.`);else if(yr<ys+45||yr>ys+qr-20)no(z,'Schiene liegt nicht unter der Küche. Adapterplatte nötig.');else if(z.x<e0+20||z.x>e1-20)no(z,'Punkt liegt außerhalb der Schiene.');else if(hy+54>=F.h-15)no(z,'Schiene liegt außerhalb der Bodenplatte.');else z.msg='Passt in die Schiene.'});
+  const free=[e0+45,qx+t+ck+t+40,e1-45].filter(x=>[a,b].every(z=>Math.abs(z.x-x)>=30));if(yr>ys+20&&yr<ys+DQ-20)free.forEach(x=>{q.dr.push([x-e0,25,9]);G('Q2').dr.push([x-qx-t,yr-ys,9])})}
+ const wand=(z,b,left)=>{const q=G(b);if(!q)return no(z,'Keine Wandleiste vorhanden.');let best=null;q.inst.forEach((o,ii)=>{const u=z.x-o[0],v=z.v-FZ-o[2],d=Math.max(20-u,u-q.w+20,0)*10+Math.abs(v-40);if(!best||d<best.d)best={ii,o,u,v,d}});const{ii,o,u,v}=best,sl=z.v>p.belt?(z.v-p.belt)*k:0,ab=Math.round(left?o[1]-sl:p.W-sl-o[1]-t);
+  z.ab=ab;z.y=left?sl:p.W-sl;z.y2=left?o[1]:o[1]+t;if(u<20||u>q.w-20)return no(z,`Liegt neben ${b}. Anderes Gewinde suchen.`);if(v<15||v>65)return no(z,`${Math.round(v<15?15-v:v-65)} mm ${v<15?'unter':'über'} ${b}. Stahllasche oder anderes Gewinde nötig.`);(q.idr[ii]=q.idr[ii]||[]).push([u,v,dia(z)]);z.msg=`Schraube durch ${b}, Abstandshülse etwa ${ab} mm.`};
+ wand(pt('W1'),'H10');wand(pt('W2'),VB?'H10':'S7');wand(pt('W3'),VB?'H10':'S7');wand(pt('W4'),'Q4');wand(pt('W5'),'B12',1);wand(pt('W6'),'B12',1);
+ {const out=[];parts.forEach(q=>{const gr={};q.inst.forEach((o,i)=>{const d=(q.idr[i]||[]).map(a=>a.map(Math.round)),k2=JSON.stringify(d);(gr[k2]=gr[k2]||{d,ii:[]}).ii.push(i)});const gs=Object.values(gr);gs.forEach((g2,j)=>{const n={...q,id:gs.length>1&&j?q.id+String.fromCharCode(96+j):q.id,inst:g2.ii.map(i=>q.inst[i]),mo:q.mo&&g2.ii.map(i=>q.mo[i]),dr:q.dr.concat(g2.d),n:g2.ii.length};if(gs.length>1)n.name=q.name+(g2.d.length?', mit Bohrung':', ohne Bohrung');out.push(n)})});parts.length=0;parts.push(...out)}
+ parts.forEach(q=>{q.dr=q.dr.map(d=>d.map(Math.round));if(q.dr.length){const n={};q.dr.forEach(d=>n[d[2]]=(n[d[2]]||0)+1);q.note+=' Bohrungen: '+Object.keys(n).map(d=>`${n[d]} × Ø ${d}`).join(', ')+'.'}});
+ const kg=parts.filter(q=>q.th!==8).reduce((s,q)=>s+area(q)*q.n*q.th/1e9*700,0);
+ const c=(ok,a,b)=>({ok,t:ok?a:b}),r=Math.round;
+ const free=r(p.Lfront-x0-p.mL),sb=r(hw-71+FZ-p.seatH),hd=r(p.H-FZ-p.bedH-p.mT),th=r(hw-120-35-COOL[2]),ent=r(p.doorX+p.doorW-qx-kL-t),inD=r(qx+kL-Math.max(qx,p.doorX)),gang=r(ys-p.benchR),wn=10+COOL[1]+10+EURO[1]+10;
+ const checks=[c(free>=20,`Bett ${p.mL} mm lang, davor bleiben ${free} mm bis zu den Vordersitzen.`,`Bett stößt um ${20-free} mm an die Vordersitze.`),
+ c(!notch||(n1<P/2-80&&n2<p.mW/3),notch?`Klimakasten ist höher als das Bett. Deckplatte und Matratze bekommen am Fußende links eine Aussparung von ${r(n1)} × ${r(n2)} mm.`:VB&&acOn?`Klimakasten oben zurückgebaut, Rest ${acHe} mm hoch passt unter das Bett. Die Matratze bleibt ganz.`:VB?'Klimakasten ganz zurückgebaut, die Matratze bleibt ganz.':'Klimakasten passt unter das Bett, die Matratze bleibt ganz.',`Klimakasten ragt zu weit ins Bett: ${r(n1)} × ${r(n2)} mm.`),
+ c(sb>=0,`Holme laufen ${sb} mm über der umgeklappten Bank.`,`Umgeklappte Bank ist ${-sb} mm zu hoch. Betthöhe anheben.`),
+ c(hd>=550,`${hd} mm Luft über der Matratze. Das reicht zum Liegen und Drehen${hd<900?', nicht zum Sitzen':''}.`,`Nur ${hd} mm Luft über der Matratze. Bett tiefer setzen.`),
+ c(F<=P/2,`Frontplatte ragt ${r(F)} mm über das Podest, Holme greifen weit genug zurück.`,`Frontplatte ragt ${r(F)} mm vor, zu weit für die Holme. Zusätzliche Stützfüße nötig.`),
+ c(wIn>=wn&&th>=10,`Auszug innen ${r(wIn)} mm breit: Kühlbox (376) und Eurobox (400) stehen nebeneinander. Über der Kühlbox bleiben ${th} mm.`,`Kühlbox und Eurobox passen nicht: Breite ${r(wIn)} von ${wn} mm, Luft über der Kühlbox ${th} mm.`),
+ c(p.rows<2||rows===2,rows===2?'Dahinter passen zwei weitere Euroboxen auf denselben Auszug.':'Kurzer Auszug, der Raum dahinter ist über die Deckplatte Mitte erreichbar.','Für zwei Reihen ist das Podest zu kurz. Gerechnet wird mit einer Reihe.'),
+ c(inD>=100&&ent>=400,`Küche steht ${inD} mm in der Schiebetür, ${ent} mm Einstieg bleiben frei.`,`Küche steht ${inD} mm in der Schiebetür, Einstieg ${ent} mm. Ziel sind mindestens 400 mm Einstieg.`),
+ c(gang>=250,`Zwischen Sitzbank und Küche bleiben ${gang} mm.`,`Zwischen Sitzbank und Küche nur ${gang} mm. Türen und Gurtschloss prüfen.`),
+ c(ck>=190&&DQ>=330&&zf-t>=300,`Platz für Frischwasser ${cs} × ${qr-t} × ${zf-t} mm, für Abwasser ${r(ck)} × ${qr-t} × ${r(sh-t-200)} mm unter der Spüle.`,`Küche zu klein für Spüle und Kanister: Fach ${r(ck)} mm breit, ${DQ} mm tief.`),
+ c(p.sH>=zU&&hH<=1300&&hH>=zU+200,VB?`Hochschrank ${nB} Fächer breit bis ${r(p.doorX-xR)} mm vor die Schiebetür, unten durchgehend vom Heck aus beladbar.`:'Schrankhöhen passen zur Matratze und zur Dachschräge.',`Schrankhöhen prüfen: Seitenschrank mindestens ${zU}, Hochschrank ${zU+200} bis 1300 mm.`)];
+ const bf=pts.filter(q=>!q.ok);checks.push(c(!bf.length,pts.every(q=>q.m)?'Alle 12 Befestigungspunkte treffen Schiene oder Leiste.':`Befestigung ist mit Zielpunkten geplant, ${pts.filter(q=>!q.m).length} von 12 sind noch einzumessen.`,`Befestigung: ${bf.map(q=>q.id).join(', ')} ${bf.length>1?'passen':'passt'} noch nicht.`));
+ return{parts,checks,kg,pts,ang:rails.length*wy.length,g:{aw,x0,P,F,hw,ys,D,y0,dx,dy,Lx,rows,sh,ld,yL,sx,t,xe,notch,n1,n2,acOn,acHe,VB,qx,kL,qr,xs,cs,ck,zk,wIn,qd,q1,mid}};
+}
+function area(q){let a=0;q.poly.forEach((v,i)=>{const n=q.poly[(i+1)%q.poly.length];a+=v[0]*n[1]-n[0]*v[1]});return Math.abs(a)/2-q.holes.reduce((s,h)=>s+h[2]*h[3],0)}
+function pack(parts,SW,SH,k=4){const out={};for(const th of[18,15,12]){let it=[];parts.filter(q=>q.th===th).forEach(q=>{for(let i=0;i<q.n;i++)it.push({id:q.id,w:Math.max(q.w,q.h),h:Math.min(q.w,q.h)})});
+ it.sort((a,b)=>b.h-a.h||b.w-a.w);const S=[];for(const i of it){let ok=0;const or=[[i.w,i.h],[i.h,i.w]].filter(o=>o[0]<=SW&&o[1]<=SH);
+  if(!or.length){out.bad=(out.bad||[]).concat(i.id);continue}
+  for(const s of S){for(const r of s.rows){for(const o of or)if(o[1]<=r.h&&r.x+o[0]<=SW){s.it.push({id:i.id,x:r.x,y:r.y,w:o[0],h:o[1]});r.x+=o[0]+k;ok=1;break}if(ok)break}
+   if(!ok){const o=or.find(o=>s.y+o[1]<=SH);if(o){s.rows.push({x:o[0]+k,y:s.y,h:o[1]});s.it.push({id:i.id,x:0,y:s.y,w:o[0],h:o[1]});s.y+=o[1]+k;ok=1}}if(ok)break}
+  if(!ok){const o=or[0];S.push({y:o[1]+k,rows:[{x:o[0]+k,y:0,h:o[1]}],it:[{id:i.id,x:0,y:0,w:o[0],h:o[1]}]})}}out[th]=S}return out}
+/*END*/
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='camper-transit-2';
+const VF=[['W','Breite innen, größte','Transporter-Datenblatt 2012–2023'],['WA','Breite zwischen den Radkästen','Transporter-Datenblatt 2012–2023'],['H','Höhe innen','Transporter-Datenblatt, Himmel kann niedriger sein'],['Ltop','Hecktür bis Rückenlehne, 2. Reihe','Annahme. Auf Höhe der Lehne messen'],['Lfront','Hecktür bis Lehne der Vordersitze','Annahme. Auf Betthöhe messen'],['seatH','Höhe der umgeklappten Bank','Annahme. Ab Fahrzeugboden'],['benchR','Wand Fahrerseite bis Außenkante Bank','Annahme. Mit Gurtschloss messen'],['acL','Klimakasten: Länge ab Hecktür','Annahme'],['acD','Klimakasten: Tiefe ab Seitenwand','Annahme. An der dicksten Stelle'],['acH','Klimakasten: Höhe','Annahme. Ab Fahrzeugboden'],['acR','Klimakasten nach Rückbau: Resthöhe','Nur Variante B. 0 heißt ganz entfernt'],['doorX','Hecktür bis Beginn Schiebetüröffnung','Annahme. Hintere Kante der Öffnung'],['doorW','Breite der Schiebetüröffnung','Datenblatt'],['archH','Höhe des Radkastens','Annahme'],['archX','Hecktür bis Radkasten','Annahme, nur für das Modell'],['archL','Länge des Radkastens','Annahme, nur für das Modell'],['belt','Höhe, ab der die Wand schräg wird','Annahme. Ab Fahrzeugboden'],['taper','Schräge der Wand bei 1300 mm Höhe','Annahme. Abstand nach innen']];
+const DF=[['mL','Matratze Länge'],['mW','Matratze Breite'],['mT','Matratze Dicke','Annahme, bitte prüfen'],['bedH','Betthöhe ohne Matratze'],['sH','Höhe Seitenschrank und Küche'],['kL','Länge der Küche'],['dg','Luft zwischen Küche und Schiebetür','Annahme. Türverkleidung prüfen'],['hH','Höhe Hochschrank'],['hL','Breite Hochschrank'],['gap','Luft zur Seitenwand'],['rg','Luft zur Hecktür']];
+const MODS={Boden:0xb98f58,Bettpodest:0xe6c48a,Heckauszug:0xd9a45d,Küche:0xd0683d,Hochschrank:0x7f9a9b,Seitenschrank:0x9fb5b2,Befestigung:0xb4c0c6};
+let S={p:{...DEF},m:{},fmt:'2500x1250',off:[],fx:{}};
+try{let o=JSON.parse(localStorage.getItem(KEY));if(!o){o=JSON.parse(localStorage.getItem('camper-transit-1'));if(o&&o.p){delete o.p.sH;o.off=[]}}if(o&&o.p)S={...S,...o,p:{...DEF,...o.p}}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let M,state='drive',sel='Q1',ex=0,A={s:0,c:0,d:0};
+const fld=(a,v)=>`<div class="f"><label for="i-${a[0]}">${a[1]}${a[2]?`<small>${a[2]}</small>`:''}</label><input type="number" id="i-${a[0]}" data-k="${a[0]}" step="5" min="0" max="4000" inputmode="numeric">${v?`<label class="m" for="m-${a[0]}"><input type="checkbox" id="m-${a[0]}" data-m="${a[0]}">selbst nachgemessen</label>`:''}</div>`;
+$('form').innerHTML=`<fieldset><legend>Fahrzeug, in mm</legend>${VF.map(a=>fld(a,1)).join('')}</fieldset><fieldset><legend>Ausbau, in mm</legend>${DF.map(a=>fld(a)).join('')}<div class="f" style="grid-template-columns:1fr"><label for="rows">Heckauszug</label><select id="rows"><option value="1">Kurz: Kühlbox und eine Eurobox</option><option value="2">Lang: dahinter zwei weitere Euroboxen</option></select></div><div class="f" style="grid-template-columns:1fr"><label for="fmt">Plattenformat</label><select id="fmt"><option value="2500x1250">2500 × 1250</option><option value="3000x1500">3000 × 1500</option></select></div></fieldset>`;
+$('mods').innerHTML=Object.keys(MODS).map((m,i)=>`<label for="mod${i}"><input type="checkbox" id="mod${i}" data-mod="${m}">${m}</label>`).join('')+'<label for="modv"><input type="checkbox" id="modv" data-mod="Fahrzeug">Fahrzeug</label>';
+function fill(){[...VF,...DF].forEach(a=>$('i-'+a[0]).value=S.p[a[0]]);VF.forEach(a=>$('m-'+a[0]).checked=!!S.m[a[0]]);$('fmt').value=S.fmt;$('rows').value=S.p.rows;document.querySelectorAll('[data-mod]').forEach(e=>e.checked=!S.off.includes(e.dataset.mod))}
+// Zeichnung
+function dims(vals,px,min){const a=[...new Set(vals)].sort((x,y)=>x-y).map(v=>({v,p:px(v),q:px(v)}));const s=Math.sign(px(1)-px(0));a.forEach((e,i)=>{if(i&&(e.q-a[i-1].q)*s<min)e.q=a[i-1].q+min*s});return a}
+function draw(q){const W=360,mx=58,mt=30,mr=46,flat=q.w/q.h>9,sc=Math.min((W-mx-mr)/q.w,290/q.h),h=q.h*sc,w=q.w*sc,ox=mx+(W-mx-mr-w)/2,cplx=q.poly.length>4||q.holes.length||q.dr.length;
+ const X=u=>ox+u*sc,Y=v=>mt+h-v*sc;let us=q.poly.map(a=>a[0]),vs=q.poly.map(a=>a[1]);q.holes.forEach(o=>{us.push(o[0],o[0]+o[2]);vs.push(o[1],o[1]+o[3])});q.dr.forEach(d=>{us.push(d[0]);vs.push(d[1])});
+ const du=cplx?dims(us,X,15):[],dv=cplx?dims(vs,Y,13):[];const low=dv.length?Math.min(...dv.map(e=>e.q)):99,H=mt+h+(cplx?58:14),up=low<12?12-low:0;
+ const L=(a,b,c,d,o='')=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="var(--mut)" stroke-width=".8" ${o}/>`,T=(x,y,s,o='')=>`<text x="${x}" y="${y}" font-size="13" ${o}>${s}</text>`;
+ let s=`<svg viewBox="0 ${-up} ${W} ${H+up}" role="img" aria-label="${q.id} ${q.name}, ${q.w} mal ${q.h} Millimeter"><path fill-rule="evenodd" fill="var(--birch)" stroke="var(--ink)" stroke-width="1.5" d="M${q.poly.map(a=>X(a[0])+' '+Y(a[1])).join('L')}Z${q.holes.map(o=>`M${X(o[0])} ${Y(o[1])}H${X(o[0]+o[2])}V${Y(o[1]+o[3])}H${X(o[0])}Z`).join('')}"/>`+q.dr.map(d=>`<circle cx="${X(d[0])}" cy="${Y(d[1])}" r="${Math.max(2.2,d[2]*sc/2)}" fill="var(--bg)" stroke="var(--acc)" stroke-width="1.5"/>`).join('');
+ s+=L(X(0),16,X(q.w),16)+L(X(0),11,X(0),mt-3)+L(X(q.w),11,X(q.w),mt-3)+`<rect x="${X(q.w/2)-20}" y="6" width="40" height="18" fill="var(--bg)"/>`+T(X(q.w/2),21,q.w,'text-anchor="middle" font-weight="600" style="font-size:15px"');
+ const rx=X(q.w)+10;s+=L(rx,Y(0),rx,Y(q.h))+L(rx-5,Y(0),rx+4,Y(0))+L(rx-5,Y(q.h),rx+4,Y(q.h))+T(rx+5,Y(q.h/2)+5,q.h,'font-weight="600" style="font-size:15px"');
+ du.forEach(e=>{s+=`<path d="M${e.p} ${Y(0)+3}V${Y(0)+9}L${e.q} ${Y(0)+18}" fill="none" stroke="var(--mut)" stroke-width=".8"/><text font-size="13" text-anchor="end" transform="translate(${e.q+4} ${Y(0)+21}) rotate(-90)">${e.v}</text>`});
+ dv.forEach(e=>{s+=`<path d="M${X(0)-3} ${e.p}H${X(0)-9}L${X(0)-18} ${e.q}" fill="none" stroke="var(--mut)" stroke-width=".8"/>`+T(X(0)-21,e.q+4,e.v,'text-anchor="end"')});return s+'</svg>'}
+const matn=q=>q.th===8?'Flachstahl 50 × 8 mm':q.th===27?'Hartholz 27 mm':'Birke-Multiplex '+q.th+' mm';
+function pick(id,scroll){sel=id;const q=M.parts.find(x=>x.id===id);$('sel').innerHTML=q?`<h3>${q.id} ${q.name}</h3><p>${q.n} Stück, ${q.w} × ${q.h} mm, ${matn(q)}, ${q.mod}. ${q.note}</p>`:'';document.querySelectorAll('.card').forEach(c=>c.classList.toggle('on',c.dataset.id===id));paint();if(scroll)$('stage').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+function render(){M=build(S.p,S.fx);const[SW,SH]=S.fmt.split('x').map(Number);
+ $('mtxt').textContent=S.p.mL/10+' × '+S.p.mW/10;$('vtxt').textContent=S.p.var==='B'?'Variante B: Hochschrank auf der Beifahrerseite bis kurz vor die Schiebetür, Klimakasten oben zurückgebaut, kein Seitenschrank.':'Variante A: Hochschrank am Heck, Truhe neben dem Bett, Klimakasten bleibt.';document.querySelectorAll('[data-var]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.var===S.p.var));
+ $('chk').innerHTML=M.checks.map(c=>`<li class="${c.ok?'':'bad'}"><b>${c.ok?'Passt':'Ändern'}</b><span>${c.t}</span></li>`).join('')+`<li><b style="color:var(--ink)">Gewicht</b><span>Holz etwa ${Math.round(M.kg)} kg, ohne Beschläge, Matratze und Ladung.</span></li>`;
+ const nf=M.pts.filter(q=>q.m&&q.gw!=='?').length,n=VF.filter(a=>S.m[a[0]]).length,bad=M.checks.filter(c=>!c.ok).length;
+ $('warn').className='warn'+(n===VF.length&&nf===M.pts.length&&!bad?' done':'');
+ $('warn').textContent=bad?`Noch nicht sägen: ${bad} Punkt${bad>1?'e':''} unter „Passt es?“ ${bad>1?'sind':'ist'} offen.`:n<VF.length||nf<M.pts.length?`Noch nicht sägen: ${n} von ${VF.length} Fahrzeugmaßen und ${nf} von ${M.pts.length} Befestigungspunkten sind nachgemessen. Die Zeichnungen rechnen bis dahin teils mit Annahmen.`:'Alle Maße und Befestigungspunkte sind nachgemessen. Seitenteile trotzdem erst mit Pappe prüfen.';
+ $('cards').innerHTML=Object.keys(MODS).map(m=>`<h3>${m}</h3><div class="grid">${M.parts.filter(q=>q.mod===m).map(q=>`<article class="card" data-id="${q.id}"><header><h3>${q.id} ${q.name}</h3><b style="white-space:nowrap">${q.n} ×</b></header><p>${matn(q)}</p>${draw(q)}<p>${q.note}</p><button type="button" id="show-${q.id}" data-show="${q.id}">Im Modell zeigen</button></article>`).join('')}</div>`).join('');
+ const pk=pack(M.parts,SW,SH);const cnt=[18,15,12].map(t=>pk[t].length+' × '+t+' mm');
+ $('sheetinfo').textContent=`Plattenbedarf: ${cnt.join(', ')} im Format ${SW} × ${SH} mm, mit 4 mm Sägeschnitt gerechnet. Auszugholme und Führungsleisten aus Hartholz sowie die Stahlschienen kommen dazu.`+(pk.bad?` Zu groß für das Format: ${pk.bad.join(', ')}.`:'')+' Maserung ist nicht berücksichtigt.';
+ $('sheets').innerHTML=[18,15,12].flatMap(t=>pk[t].map((s,i)=>`<figure style="margin:0"><figcaption><b>${t} mm, Platte ${i+1}</b></figcaption><svg viewBox="-4 -4 ${SW+8} ${SH+8}" style="width:100%;display:block" role="img" aria-label="Zuschnitt ${t} mm Platte ${i+1}"><rect width="${SW}" height="${SH}" fill="var(--bg)" stroke="var(--ink)" stroke-width="6"/>${s.it.map(o=>{const v=o.h>o.w*1.3,fs=Math.min(74,Math.min(o.w,o.h)*.75);return`<rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" fill="var(--birch)" stroke="var(--ink)" stroke-width="4"/><text font-size="${fs}" font-weight="600" text-anchor="middle" dominant-baseline="central" transform="translate(${o.x+o.w/2} ${o.y+o.h/2})${v?' rotate(-90)':''}">${o.id}</text>`}).join('')}</svg></figure>`)).join('');
+ $('fix').innerHTML=M.pts.map(q=>{const sel=(k,o,v)=>`<select id="fx-${q.id}-${k}" data-fx="${q.id}" data-f="${k}" aria-label="${q.id} ${k==='art'?'Art':'Gewinde'}">${o.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('')}</select>`,num=(k,l)=>`<input type="number" step="1" min="0" max="3000" id="fx-${q.id}-${k}" data-fx="${q.id}" data-f="${k}" value="${q[k]}" aria-label="${q.id} ${l}">`,w=q.id[0]==='W';
+  return`<tr><td data-l="Punkt"><span><b>${q.id}</b> ${q.name}</span></td><td data-l="Art">${sel('art',w?['Karosseriegewinde','Einnietmutter']:['Freie Sitzaufnahme','Zurröse','Bohrung mit Gegenplatte'],q.art)}</td><td data-l="Gewinde">${sel('gw',['?','M6','M8','M10','M12'],q.gw)}</td><td data-l="Längs">${num('x','längs')}</td><td data-l="${w?'Höhe':'Quer'}"><span>${num('v',w?'Höhe':'quer')} ${w?'hoch':'quer'}</span></td><td data-l="Gemessen"><input type="checkbox" id="fx-${q.id}-m" data-fx="${q.id}" data-f="m" aria-label="${q.id} gemessen"${q.m?' checked':''}></td><td data-l="Ergebnis"><span class="${q.ok?'':'no'}">${q.msg}</span></td></tr>`}).join('');
+ $('list').innerHTML=M.parts.map(q=>`<tr><td>${q.id}</td><td>${q.name}</td><td class="n">${q.n}</td><td class="n">${Math.max(q.w,q.h)} × ${Math.min(q.w,q.h)}</td><td class="n">${q.th}</td></tr>`).join('');
+ $('hard').innerHTML=[`1 Paar Schwerlastauszüge für eine ${M.g.Lx} mm lange Wanne, höchstens ${M.g.P-20} mm lang, 19 mm Einbaubreite, mit Verriegelung, Tragkraft ab ${M.g.rows>1?150:100} kg`,'Kühlbox VEVOR NL40, 618 × 376 × 442 mm, 13,1 kg leer',`${M.g.rows>1?3:1} × Eurobox Bauhaus 60 l, 600 × 400 × 320 mm`,`1 Frischwasserkanister, höchstens ${M.g.cs-20} × ${M.g.qr-35} × 380 mm`,`1 Abwasserkanister, höchstens ${M.g.ck-20} × ${M.g.qr-35} × 400 mm`,'Spülbecken GN 1/3 mit Ablauf, Wasserhahn, Tauchpumpe 12 V, Trinkwasserschlauch, Abwasserschlauch, Schlauchschellen','2 Spanngurte für die Kanister, Zurrschienen für den Heckauszug','12-Volt-Anschluss mit Sicherung für Kühlbox und Pumpe, dazu eine Versorgungsbatterie, Platz ist im Seitenschrank','1 Klavierband 360 mm und 2 Klappkonsolen für den Tisch','4 Scharniere für die Klappen, 8 Scharniere für die Türen, Druckknopfverschlüsse',`${M.ang} Stahlwinkel mit einem Schenkel von mindestens 150 mm, 5 mm dick, für Wangen und Bodenschienen`,'Schrauben, Muttern und große Scheiben M8 für Winkel, Küchenboden und Seitenschrank, Güte 8.8','6 Schrauben für die Sitzaufnahmen und 6 für die Wandgewinde, Größe nach dem Einmessen','6 Abstandshülsen aus Metall, Längen stehen in der Befestigungstabelle','Spax 4 × 40 und 4 × 50, wasserfester Holzleim D3, Hartwachsöl oder Lack',`Matratze geteilt in ${M.g.P/2} + ${M.g.P/2} + ${M.g.F} mm${M.g.notch?`, am Fußende links ausgeschnitten (${Math.round(M.g.n1)} × ${Math.round(M.g.n2)} mm)`:''}. Federkern lässt sich nicht teilen`].map(x=>`<li>${x}</li>`).join('');
+ scene3();pick(sel)}
+// 3D
+let R,sc,cam,ctl,van,fur,meshes=[],seats=[],dirty=1;const V3=(x,y,z)=>new THREE.Vector3(x,z,y);
+const has=typeof THREE!=='undefined'&&THREE.OrbitControls;
+if(has){try{R=new THREE.WebGLRenderer({antialias:true});$('stage').prepend(R.domElement);$('load').remove();R.setPixelRatio(Math.min(devicePixelRatio,2));R.setClearColor(0x2a3234);sc=new THREE.Scene();cam=new THREE.PerspectiveCamera(36,1,50,30000);ctl=new THREE.OrbitControls(cam,R.domElement);ctl.maxPolarAngle=Math.PI*.55;ctl.addEventListener('change',()=>dirty=1);
+ sc.add(new THREE.HemisphereLight(0xffffff,0x6b6458,.85));const d=new THREE.DirectionalLight(0xffffff,.55);d.position.set(-2500,4500,-3000);sc.add(d);van=new THREE.Group();fur=new THREE.Group();sc.add(van,fur)}catch(e){R=null}}
+if(!R)$('load')&&($('load').textContent='Das 3D-Modell konnte nicht geladen werden. Zeichnungen und Listen unten funktionieren trotzdem.');
+function view(v){if(!R)return;const c=V3(1150,S.p.W/2,420),f=Math.max(1,1.35/cam.aspect)*(1+ex/100*.75);const o={iso:[-2900,2300,-3000],top:[-1,6000,0],side:[0,300,-5600],rear:[-5200,500,0],door:[2300,1700,3900]}[v];ctl.target.copy(c);cam.position.set(c.x+o[0]*f,c.y+o[1]*f,c.z+o[2]*f);ctl.update();dirty=1;document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
+function geo(q,o){const s=new THREE.Shape(q.poly.map(a=>new THREE.Vector2(a[0],a[1])));q.holes.forEach(h=>{const r=new THREE.Path();r.moveTo(h[0],h[1]);r.lineTo(h[0],h[1]+h[3]);r.lineTo(h[0]+h[2],h[1]+h[3]);r.lineTo(h[0]+h[2],h[1]);s.holes.push(r)});const g=new THREE.ExtrudeGeometry(s,{depth:q.th,bevelEnabled:false}),m=new THREE.Matrix4(),X=new THREE.Vector3(1,0,0),Y=new THREE.Vector3(0,1,0),Z=new THREE.Vector3(0,0,1);
+ if(q.pl==='xz')m.makeBasis(X,Y,Z);else if(q.pl==='yz')m.makeBasis(Z,Y,X.clone().negate());else m.makeBasis(X,Z,Y.clone().negate());
+ m.setPosition(o[0]+(q.pl==='yz'?q.th:0),o[2]+(q.pl==='xy'?q.th:0),o[1]);g.applyMatrix4(m);g.computeBoundingBox();return g}
+const box=(x,y,z,a,b,c,col,op=1)=>{const g=new THREE.BoxGeometry(a,c,b),m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:col,transparent:op<1,opacity:op,depthWrite:op===1}));m.position.set(x+a/2,z+c/2,y+b/2);return m};
+const line=(pts,col,op=1)=>new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:col,transparent:op<1,opacity:op}));
+function clear(g){g.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose()});while(g.children.length)g.remove(g.children[0])}
+function scene3(){if(!R)return;clear(van);clear(fur);meshes=[];seats=[];const p=S.p,g=M.g,f=-FZ;
+ // Möbel
+ const cen={};M.parts.forEach(q=>q.inst.forEach((o,i)=>{const ge=geo(q,o),m=new THREE.Mesh(ge,new THREE.MeshLambertMaterial({color:MODS[q.mod]}));m.add(new THREE.LineSegments(new THREE.EdgesGeometry(ge),new THREE.LineBasicMaterial({color:0x2b2118})));const c=ge.boundingBox.getCenter(new THREE.Vector3());m.userData={q,c,mo:q.mo&&q.mo[i]};(cen[q.mod]=cen[q.mod]||[]).push(c);fur.add(m);meshes.push(m)}));
+ for(const k in cen){const a=cen[k].reduce((s,c)=>s.add(c),new THREE.Vector3()).divideScalar(cen[k].length);meshes.filter(m=>m.userData.q.mod===k).forEach(m=>m.userData.mc=a)}
+ const ext=(m,mod,mo)=>{m.userData={x:1,mod,mo,c:m.position.clone(),mc:m.position.clone()};m.userData.base=m.position.clone();fur.add(m);meshes.push(m)};
+ const mz=p.bedH,mw=g.P/2-4;
+ if(g.notch){const q={poly:[[g.n1,0],[mw,0],[mw,p.mW],[0,p.mW],[0,g.n2],[g.n1,g.n2]],holes:[],th:p.mT,pl:'xy'};ext(new THREE.Mesh(geo(q,[g.x0,g.y0,mz]),new THREE.MeshLambertMaterial({color:0x6e8fa3})),'Bettpodest','matA')}else ext(box(g.x0,g.y0,mz,mw,p.mW,p.mT,0x6e8fa3),'Bettpodest','matA');
+ ext(box(g.x0+g.P/2,g.y0,mz,mw,p.mW,p.mT,0x6e8fa3),'Bettpodest','matA');ext(box(g.xe,g.y0,mz,g.F-2,p.mW,p.mT,0x7fa1b5),'Bettpodest','matB');
+ const bx=g.dx+g.t+5,by=g.dy+g.t+10;ext(box(bx,by,35,EURO[0],EURO[1],EURO[2],0x8b969a),'Heckauszug','drawer');ext(box(bx,by+EURO[1]+10,35,COOL[0],COOL[1],COOL[2]-45,0xe4e8e8),'Heckauszug','drawer');ext(box(bx,by+EURO[1]+10,35+COOL[2]-43,COOL[0],COOL[1],43,0x30383a),'Heckauszug','drawer');
+ if(g.rows>1)[0,1].forEach(i=>ext(box(bx+625,by+i*(EURO[1]+5),35,EURO[0],EURO[1]-2,EURO[2],0x7c878b),'Heckauszug','drawer'));
+ ext(box(g.xs+30,g.ys+45,g.t,g.cs-60,g.qr-80,360,0x4f9fd0),'Küche');ext(box(g.qx+g.t+20,g.ys+45,g.t,Math.max(60,g.ck-40),g.qr-80,380,0x6f7472),'Küche');
+ ext(box(g.xs+8,g.ys+35,g.zk+g.t,g.cs-16,270,75,0x2c3133),'Küche');ext(box(g.qx+g.t+(g.ck-156)/2,g.ys+(g.qd-300)/2,g.sh-135,156,300,140,0xb9c3c6),'Küche');
+ // Fahrzeug
+ if(g.acOn)van.add(box(0,0,f,p.acL,p.acD,p.acH,0xd8b13a));const dz=[[p.doorX,0],[p.doorX+p.doorW,0],[p.doorX+p.doorW,1300],[p.doorX,1300],[p.doorX,0]];van.add(line(dz.map(a=>V3(a[0],p.W+20,a[1]+f)),0xffffff));M.pts.forEach(q=>{const w=q.id[0]==='W',c=!q.ok?0xff4a2a:q.m?0x62d48a:0xffd84a,b=new THREE.Mesh(new THREE.SphereGeometry(20,16,12),new THREE.MeshBasicMaterial({color:c,depthTest:false,transparent:true}));b.renderOrder=9;b.position.copy(w?V3(q.x,q.y,q.v+f):V3(q.x,q.v,f));b.userData.fixp=1;fur.add(b);if(w){const l=line([V3(q.x,q.y,q.v+f),V3(q.x,q.y2,q.v+f)],c);fur.add(l)}});const L=p.Lfront+650;van.add(box(0,0,f-20,L,p.W,18,0x59666a));
+ const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(0,p.archH*.6);sh.quadraticCurveTo(0,p.archH,p.archL*.3,p.archH);sh.lineTo(p.archL*.7,p.archH);sh.quadraticCurveTo(p.archL,p.archH,p.archL,p.archH*.6);sh.lineTo(p.archL,0);
+ [0,p.W-g.aw].forEach(y=>{const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:g.aw,bevelEnabled:false}),new THREE.MeshLambertMaterial({color:0x46524f}));m.position.set(p.archX,f,y);van.add(m)});
+ const pr=[[0,0],[0,p.belt],[p.taper,1300],[p.taper+110,p.H],[p.W-p.taper-110,p.H],[p.W-p.taper,1300],[p.W,p.belt],[p.W,0]];
+ [0,1450,2480].forEach(x=>van.add(line(pr.map(a=>V3(x,a[0],a[1]+f)),0xd9e1e1,.75)));pr.slice(1,7).forEach(a=>van.add(line([V3(0,a[0],a[1]+f),V3(2480,a[0],a[1]+f)],0xd9e1e1,.3)));
+ const body=[[-95,-180],[-80,700],[10,1440],[300,1480],[2900,1490],[3250,1390],[4020,700],[4650,470],[4830,250],[4875,-250],[4150,-300],[4060,-40],[3760,60],[3460,-40],[3380,-300],[1230,-300],[1140,-40],[840,60],[540,-40],[450,-300],[-95,-180]];
+ const bs=new THREE.Shape(body.map(a=>new THREE.Vector2(a[0],a[1])));[[160,790,1120,470],[1480,790,960,470],[2620,740,900,480]].forEach((w,i)=>{const h=new THREE.Path();h.moveTo(w[0],w[1]);h.lineTo(w[0],w[1]+w[3]);h.lineTo(w[0]+w[2]*(i===2?.6:1),w[1]+w[3]);h.lineTo(w[0]+w[2]*(i===2?1.2:1),w[1]);h.closePath();bs.holes.push(h);[-105,p.W+105].forEach(y=>van.add(line(h.getPoints().map(a=>V3(a.x,y,a.y)),0xe07a4d,.55)))});
+ const bm=new THREE.Mesh(new THREE.ShapeGeometry(bs),new THREE.MeshBasicMaterial({color:0xc4512a,transparent:true,opacity:.3,side:2,depthWrite:false}));van.userData.bm=bm;van.add(bm);[-105,p.W+105].forEach(y=>van.add(line(body.map(a=>V3(a[0],y,a[1])),0xf08a5c,y<0?.6:.95)));
+ [840,3773].forEach(x=>[-90,p.W-120].forEach(y=>{const w=new THREE.Mesh(new THREE.CylinderGeometry(335,335,210,36),new THREE.MeshLambertMaterial({color:0x15191a}));w.rotation.x=Math.PI/2;w.position.set(x,-250,y+105);van.add(w)}));
+ const seat=(xb,yc,w,fold)=>{const b=p.seatH+f,G=new THREE.Group(),col=0x39454a;G.add(box(xb,yc-w/2,b-260,500,w,130,col),box(xb+60,yc-w/2+50,f,340,w-100,Math.max(40,b-260-f),0x20282a));const K=new THREE.Group();K.position.set(xb+30,b-65,yc);const bk=new THREE.Mesh(new THREE.BoxGeometry(130,620,w),new THREE.MeshLambertMaterial({color:0x43525a}));bk.position.y=310;const hd=new THREE.Mesh(new THREE.BoxGeometry(80,170,260),bk.material);hd.position.y=720;K.add(bk,hd);K.rotation.z=.2;G.add(K);van.add(G);if(fold)seats.push({K,hd})};
+ seat(p.Ltop+170,(60+p.benchR)/2,Math.max(300,p.benchR-60),1);[p.W*.25,p.W*.75].forEach(y=>seat(p.Lfront+160,y,500,0));
+ paint();pose()}
+function paint(){if(!R||!M)return;meshes.forEach(m=>{if(m.userData.q)m.material.emissive.setHex(m.userData.q.id===sel?0xa03000:0);m.visible=!S.off.includes(m.userData.q?m.userData.q.mod:m.userData.mod)});fur.children.forEach(o=>{if(!meshes.includes(o))o.visible=!S.off.includes('Befestigung')&&ex<3});van.visible=!S.off.includes('Fahrzeug');dirty=1}
+const VEC={Boden:[0,-500,0],Bettpodest:[0,650,-500],Heckauszug:[-1100,0,0],Küche:[900,150,1300],Hochschrank:[-300,200,1100],Seitenschrank:[350,200,1100],Befestigung:[0,-800,0]};
+function pose(){if(!R)return;const g=M.g,p=S.p,s=A.s,c=A.c,d=A.d,e=ex/100,lift=Math.sin(Math.PI*s)*110;meshes.forEach(m=>{const u=m.userData,mo=u.mo,o=new THREE.Vector3();let rot=0,pv=null,ax='x';
+ if(mo==='front')o.set(-(1-s)*(g.F+2),(1-s)*18+lift,0);if(mo==='beam')o.x=s*g.F;if(mo==='matA')o.y=(1-s)*18;if(mo==='matB')o.set(-(1-s)*g.F,(1-s)*(18+p.mT)+lift*1.6,0);
+ if(mo==='drawer')o.x=-d*Math.min(g.Lx,1000)*.85;if(mo==='qlid')o.set(-c*g.kL,c*15+Math.sin(Math.PI*c)*120,0);if(mo==='table'){rot=c*Math.PI/2;ax='z';pv=V3(g.qx+g.kL,0,g.sh)}
+ const q=new THREE.Vector3(...VEC[u.q?u.q.mod:u.mod]).multiplyScalar(e);if(u.q)q.add(u.c.clone().sub(u.mc).multiplyScalar(e*.55));else q.y+=(mo==='matA'||mo==='matB')?e*500:0;
+ m.rotation[ax]=rot;m.position.copy(u.base||new THREE.Vector3()).add(o).add(q);if(pv)m.position.add(pv.clone().sub(pv.clone().applyAxisAngle(new THREE.Vector3(+(ax==='x'),0,+(ax==='z')),rot)))});
+ seats.forEach(k=>{k.K.rotation.z=.2-s*(.2+Math.PI/2);k.hd.visible=s<.15});dirty=1}
+function setState(n){state=n;document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===n));const to={s:+(n==='sleep'),c:+(n==='cook'),d:+(n==='load')},fr={...A},t0=performance.now(),D=matchMedia('(prefers-reduced-motion:reduce)').matches?1:900;const id=setState.id=(setState.id||0)+1;const st=()=>{if(id!==setState.id)return;const k=Math.min(1,(performance.now()-t0)/D),q=k*k*(3-2*k);A={s:fr.s+(to.s-fr.s)*q,c:fr.c+(to.c-fr.c)*q,d:fr.d+(to.d-fr.d)*q};pose();if(k<1)setTimeout(st,16)};st()}
+if(R){let first=1;const ro=new ResizeObserver(()=>{const b=$('stage');R.setSize(b.clientWidth,b.clientHeight,false);cam.aspect=b.clientWidth/b.clientHeight;cam.updateProjectionMatrix();if(first){view('iso');first=0}dirty=1});ro.observe($('stage'));
+ const loop=()=>{if(dirty){dirty=0;const b=van.userData.bm;if(b)b.position.z=cam.position.z>S.p.W/2?-105:S.p.W+105;R.render(sc,cam)}requestAnimationFrame(loop)};loop();
+ let dn;R.domElement.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);R.domElement.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>5)return;const b=R.domElement.getBoundingClientRect(),rc=new THREE.Raycaster();rc.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:1-(e.clientY-b.top)/b.height*2},cam);const h=rc.intersectObjects(meshes.filter(m=>m.visible&&m.userData.q),false)[0];if(h)pick(h.object.userData.q.id)})}
+$('form').addEventListener('submit',e=>e.preventDefault());
+$('form').addEventListener('change',e=>{const d=e.target.dataset;if(d.k){const v=parseFloat(e.target.value);if(!(v>=0&&v<=4000)){e.target.value=S.p[d.k];return}S.p[d.k]=v}else if(d.m)S.m[d.m]=e.target.checked;else if(e.target.id==='fmt')S.fmt=e.target.value;else if(e.target.id==='rows')S.p.rows=+e.target.value;save();render()});
+$('fix').addEventListener('change',e=>{const d=e.target.dataset;if(!d.fx)return;const o=S.fx[d.fx]={...S.fx[d.fx]};if(d.f==='m'){o.m=e.target.checked;const q=M.pts.find(z=>z.id===d.fx);if(o.m){o.x=q.x;o.v=q.v}}else if(d.f==='x'||d.f==='v'){const v=parseFloat(e.target.value);if(!(v>=0&&v<=3000)){e.target.value=M.pts.find(z=>z.id===d.fx)[d.f];return}o[d.f]=v}else o[d.f]=e.target.value;const id=e.target.id;save();render();$(id)&&$(id).focus({preventScroll:true})});
+$('mods').addEventListener('change',e=>{const m=e.target.dataset.mod;S.off=S.off.filter(x=>x!==m);if(!e.target.checked)S.off.push(m);save();paint()});
+$('vars').addEventListener('click',e=>{const v=e.target.dataset.var;if(!v||v===S.p.var)return;mi=0;S.p.var=v;if(v==='B'&&S.p.kL===650)S.p.kL=600;if(v==='A'&&S.p.kL===600)S.p.kL=650;['W1','W2','W3','W4'].forEach(i=>{if(S.fx[i]&&!S.fx[i].m)delete S.fx[i]});save();fill();render();if(mOn)mShow()});
+$('states').addEventListener('click',e=>{const n=e.target.dataset.s;if(!n)return;if(mOn)mOpen(false);setState(n);view(n==='cook'?'door':'iso')});
+document.querySelector('.views').addEventListener('click',e=>e.target.dataset.v&&view(e.target.dataset.v));
+$('ex').addEventListener('input',e=>{const a=1+ex/100*.75;ex=+e.target.value;if(R){const b=1+ex/100*.75;cam.position.sub(ctl.target).multiplyScalar(b/a).add(ctl.target);ctl.update()}pose();paint()});
+$('cards').addEventListener('click',e=>{const i=e.target.dataset.show;if(i){const q=M.parts.find(x=>x.id===i);S.off=S.off.filter(m=>m!==q.mod);fill();pick(i,1)}});
+$('reset').addEventListener('click',e=>{if(e.target.dataset.a){S={p:{...DEF},m:{},fmt:'2500x1250',off:[],fx:{}};save();fill();render();e.target.textContent='Alle Maße zurücksetzen';delete e.target.dataset.a}else{e.target.dataset.a=1;e.target.textContent='Wirklich zurücksetzen?';setTimeout(()=>{e.target.textContent='Alle Maße zurücksetzen';delete e.target.dataset.a},4000)}});
+$('copy').addEventListener('click',async e=>{const t='Nr.\tBrett\tStück\tLänge\tBreite\tDicke\n'+M.parts.map(q=>[q.id,q.name,q.n,Math.max(q.w,q.h),Math.min(q.w,q.h),q.th].join('\t')).join('\n');try{await navigator.clipboard.writeText(t);e.target.textContent='Kopiert'}catch(x){e.target.textContent='Kopieren nicht erlaubt'}setTimeout(()=>e.target.textContent='Liste kopieren',2500)});
+if(window.top!==window)$('print').remove();else $('print').addEventListener('click',()=>print());
+const MS=[
+ {k:'W',v:'x',t:'Größte Innenbreite',von:'Seitenverkleidung Fahrerseite',bis:'Seitenverkleidung Beifahrerseite',wo:'Zwischen Radkasten und Sitzbank, auf Höhe der Fensterunterkante, an der breitesten Stelle',mit:'Maßband',tip:'Nicht an Griffmulden, Zurrösen oder Lüftungsgittern ansetzen.',L:p=>[[1150,0,p.belt-80],[1150,p.W,p.belt-80]]},
+ {k:'WA',v:'x',t:'Breite zwischen den Radkästen',von:'Innenkante Radkasten Fahrerseite',bis:'Innenkante Radkasten Beifahrerseite',wo:'Am Boden, an der engsten Stelle',mit:'Maßband',L:p=>[[p.archX+p.archL/2,(p.W-p.WA)/2,60],[p.archX+p.archL/2,(p.W+p.WA)/2,60]]},
+ {k:'H',v:'x',t:'Innenhöhe',von:'Fahrzeugboden, ohne Gummimatte',bis:'Dachhimmel',wo:'In der Mitte des Laderaums, zwischen Radkasten und Bank',mit:'Zollstock',tip:'Liegt eine Bodenmatte, deren Dicke abziehen.',L:p=>[[900,p.W/2,0],[900,p.W/2,p.H]]},
+ {k:'Ltop',v:'s',t:'Hecktür bis Sitzbanklehne',von:'Innenverkleidung der geschlossenen Hecktür',bis:'Rückseite der Sitzbanklehne',wo:'Auf etwa 70 cm Höhe, Lehne in Fahrstellung',mit:'Maßband, zweite Person',tip:'Das wichtigste Maß: Es bestimmt die Länge des Podests und aller Deckplatten.',L:p=>[[0,p.W*.3,700],[p.Ltop,p.W*.3,700]]},
+ {k:'Lfront',v:'s',t:'Hecktür bis Vordersitze',von:'Hecktür innen',bis:'Rückseite der Vordersitzlehne',wo:'Auf etwa 75 cm Höhe, Sitzbank umgeklappt, Vordersitz in Ihrer Fahrposition',mit:'Maßband',L:p=>[[0,p.W*.3,760],[p.Lfront,p.W*.3,760]],st:'sleep'},
+ {k:'seatH',v:'s',t:'Höhe der umgeklappten Bank',von:'Fahrzeugboden',bis:'Höchster Punkt der umgeklappten Lehne',wo:'Kopfstützen ab, Lehne ganz nach vorn geklappt',mit:'Zollstock, Wasserwaage quer auflegen',L:p=>[[p.Ltop+300,p.W*.3,0],[p.Ltop+300,p.W*.3,p.seatH]],st:'sleep'},
+ {k:'benchR',v:'t',t:'Breite der Sitzbank',von:'Seitenverkleidung Fahrerseite',bis:'Außenkante der Bank zur Gangseite',wo:'Mit Gurtschloss und Armlehne, an der breitesten Stelle',mit:'Maßband',L:p=>[[p.Ltop+250,0,450],[p.Ltop+250,p.benchR,450]]},
+ {k:'acL',v:'t',t:'Klimakasten: Länge',von:'Hecktür innen',bis:'Vordere Kante des Klimakastens',wo:'Hinten links, an der längsten Stelle, mit Verkleidung',mit:'Zollstock',L:p=>[[0,p.acD/2,Math.min(p.acH,500)],[p.acL,p.acD/2,Math.min(p.acH,500)]]},
+ {k:'acD',v:'t',t:'Klimakasten: Tiefe',von:'Seitenwand Fahrerseite',bis:'Innenseite des Klimakastens',wo:'An der dicksten Stelle, Lüftungsgitter mitmessen',mit:'Zollstock',L:p=>[[p.acL/2,0,Math.min(p.acH,500)],[p.acL/2,p.acD,Math.min(p.acH,500)]]},
+ {k:'acH',v:'x',t:'Klimakasten: Höhe',von:'Fahrzeugboden',bis:'Oberkante des Klimakastens',wo:'Am höchsten Punkt',mit:'Zollstock',L:p=>[[p.acL/2,p.acD/2,0],[p.acL/2,p.acD/2,p.acH]]},
+ {k:'acR',v:'x',t:'Klimakasten nach Rückbau',von:'Fahrzeugboden',bis:'Oberkante des Restes',wo:'Nur Variante B. Mit der Werkstatt klären, was stehen bleibt. 0 heißt ganz entfernt',mit:'Zollstock',L:p=>[[p.acL/2,p.acD/2,0],[p.acL/2,p.acD/2,Math.max(30,p.acR)]],only:'B'},
+ {k:'doorX',v:'s',t:'Hecktür bis Schiebetür',von:'Hecktür innen',bis:'Hintere Kante der Schiebetüröffnung, an der Dichtung',wo:'Unten an der Öffnung, Tür ganz offen',mit:'Maßband',L:p=>[[0,p.W,250],[p.doorX,p.W,250]]},
+ {k:'doorW',v:'s',t:'Breite der Schiebetüröffnung',von:'Hintere Kante der Öffnung',bis:'Vordere Kante der Öffnung',wo:'Auf halber Höhe, Tür ganz offen',mit:'Maßband',L:p=>[[p.doorX,p.W,650],[p.doorX+p.doorW,p.W,650]]},
+ {k:'archH',v:'x',t:'Höhe des Radkastens',von:'Fahrzeugboden',bis:'Höchster Punkt des Radkastens',wo:'Beifahrerseite, dort steht der Schrank',mit:'Zollstock, Wasserwaage auflegen',L:p=>[[p.archX+p.archL/2,p.W-(p.W-p.WA)/4,0],[p.archX+p.archL/2,p.W-(p.W-p.WA)/4,p.archH]]},
+ {k:'archX',v:'s',t:'Hecktür bis Radkasten',von:'Hecktür innen',bis:'Hintere Kante des Radkastens',wo:'Am Boden',mit:'Zollstock',L:p=>[[0,p.W,120],[p.archX,p.W,120]]},
+ {k:'archL',v:'s',t:'Länge des Radkastens',von:'Hintere Kante',bis:'Vordere Kante',wo:'Am Boden',mit:'Zollstock',L:p=>[[p.archX,p.W,120],[p.archX+p.archL,p.W,120]]},
+ {k:'belt',v:'x',t:'Höhe der Wandschräge',von:'Fahrzeugboden',bis:'Stelle, an der die Seitenwand nach innen zu laufen beginnt',wo:'Beifahrerseite, meist an der Fensterunterkante',mit:'Zollstock, Wasserwaage senkrecht anhalten',L:p=>[[700,p.W-4,0],[700,p.W-4,p.belt]]},
+ {k:'taper',v:'x',t:'Wandschräge bei 130 cm Höhe',von:'Wasserwaage, senkrecht an der Knickstelle angehalten',bis:'Seitenwand auf 130 cm Höhe',wo:'Beifahrerseite, dort wo der Hochschrank steht',mit:'Lange Wasserwaage, Zollstock',tip:'Besser noch: Die Wand mit Pappe abformen und die Schablone für H1 und H2 nutzen.',L:p=>[[700,p.W-p.taper,1300],[700,p.W,1300]]},
+ {k:'mL',v:'t',t:'Matratze: Länge',von:'Kopfende',bis:'Fußende',wo:'Flach liegend, in der Mitte',mit:'Maßband',L:p=>[[p.rg,p.gap+p.mW/2,p.bedH+p.mT],[p.rg+p.mL,p.gap+p.mW/2,p.bedH+p.mT]],mat:1},
+ {k:'mW',v:'t',t:'Matratze: Breite',von:'Linke Kante',bis:'Rechte Kante',wo:'Flach liegend, in der Mitte',mit:'Maßband',L:p=>[[p.rg+p.mL/2,p.gap,p.bedH+p.mT],[p.rg+p.mL/2,p.gap+p.mW,p.bedH+p.mT]],mat:1},
+ {k:'mT',v:'x',t:'Matratze: Dicke',von:'Unterseite',bis:'Oberseite',wo:'Unbelastet, an der Kante',mit:'Zollstock',L:p=>[[p.rg+p.mL/2,p.gap+p.mW/2,p.bedH],[p.rg+p.mL/2,p.gap+p.mW/2,p.bedH+p.mT]],mat:1}];
+let mi=0,mOn=false,meas=null;const steps=()=>MS.filter(m=>!m.only||m.only===S.p.var);
+function sketch(m,p){const L=m.L(p),aw=(p.W-p.WA)/2,E=p.Lfront+700,v=m.v,fs=v==='x'?62:95;let vb,body='';const R=(x,y,w,h,st)=>`<rect x="${x}" y="${y}" width="${Math.max(1,w)}" height="${Math.max(1,h)}" ${st}/>`,T=(x,y,t,a='middle')=>`<text x="${x}" y="${y}" font-size="${fs}" text-anchor="${a}" fill="var(--mut)">${t}</text>`;
+ const wall='fill="none" stroke="var(--ink)" stroke-width="2.5" vector-effect="non-scaling-stroke"',grey='fill="color-mix(in srgb,var(--ink) 18%,transparent)" stroke="none"',ac=`fill="#d8b13a" fill-opacity="${S.p.var==='B'&&m.k!=='acH'?.25:.6}" stroke="#a07f10" vector-effect="non-scaling-stroke"`,dash='fill="none" stroke="var(--mut)" stroke-dasharray="40 30" stroke-width="1.5" vector-effect="non-scaling-stroke"';
+ let P;
+ if(v==='t'){P=a=>[a[0],a[1]];vb=[-260,-230,E+420,p.W+470];body=R(0,0,E,p.W,wall)+R(p.archX,0,p.archL,aw,grey)+R(p.archX,p.W-aw,p.archL,aw,grey)+(p.acL>0?R(0,0,p.acL,p.acD,ac):'')+R(p.Ltop,50,520,p.benchR-50,grey)+R(p.Lfront,120,560,580,grey)+R(p.Lfront,p.W-700,560,580,grey)+`<line x1="${p.doorX}" y1="${p.W}" x2="${p.doorX+p.doorW}" y2="${p.W}" stroke="var(--acc)" stroke-width="7" vector-effect="non-scaling-stroke" stroke-opacity=".45"/>`+(m.mat?R(p.rg,p.gap,p.mL,p.mW,dash):'')+T(-40,p.W/2,'Heck','end')+T(E/2,-60,'Fahrerseite')+T(p.doorX+p.doorW/2,p.W+150,'Schiebetür')+T(E-40,p.W+150,'Fahrtrichtung →','end')}
+ else if(v==='s'){P=a=>[a[0],-a[2]];vb=[-260,-p.H-200,E+420,p.H+420];const sl=m.st==='sleep',bk=sl?R(p.Ltop+40,-p.seatH,600,130,grey):`<path d="M${p.Ltop+60} -430L${p.Ltop+190} -430L${p.Ltop+120} -1080L${p.Ltop-10} -1080Z" ${grey}/>`;
+  body=`<path d="M0 0H${E}M0 0V${-p.H}H${E}" ${wall}/>`+`<path d="M${p.archX} 0V${-p.archH*.6}Q${p.archX} ${-p.archH} ${p.archX+p.archL*.3} ${-p.archH}H${p.archX+p.archL*.7}Q${p.archX+p.archL} ${-p.archH} ${p.archX+p.archL} ${-p.archH*.6}V0Z" ${grey}/>`+R(p.doorX,-1300,p.doorW,1300,dash)+(p.acL>0?R(0,-p.acH,p.acL,p.acH,ac):'')+R(p.Ltop+40,-450,520,120,grey)+bk+`<path d="M${p.Lfront+40} -450L${p.Lfront+170} -450L${p.Lfront+100} -1150L${p.Lfront-30} -1150Z" ${grey}/>`+T(-40,-p.H/2,'Heck','end')+T(p.doorX+p.doorW/2,-1350,'Schiebetür')+T(E-40,120,'Fahrtrichtung →','end')}
+ else{P=a=>[a[1],-a[2]];vb=[-330,-p.H-170,p.W+660,p.H+330];const k=p.taper,pr=[[0,0],[0,p.belt],[k,1300],[k+110,p.H],[p.W-k-110,p.H],[p.W-k,1300],[p.W,p.belt],[p.W,0]];
+  body=`<path d="M${pr.map(a=>a[0]+' '+(-a[1])).join('L')}Z" ${wall}/>`+R(0,-p.archH,aw,p.archH,grey)+R(p.W-aw,-p.archH,aw,p.archH,grey)+(p.acL>0?R(0,-p.acH,p.acD,p.acH,ac)+(S.p.var==='B'?R(0,-Math.min(p.acH,p.acR),p.acD,Math.min(p.acH,p.acR),'fill="#d8b13a" fill-opacity=".7"'):''):'')+(m.mat?R(p.gap,-(p.bedH+p.mT),p.mW,p.mT,dash):'')+T(-30,-p.H/2,'Fahrer','end')+T(p.W+30,-p.H/2,'Beifahrer','start')+T(p.W/2,110,'Blick von hinten nach vorn')}
+ const[a,b]=L.map(P),dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,h=Math.min(70,len/3),aro=(q,s)=>`<path d="M${q[0]} ${q[1]}L${q[0]+s*(ux*h-uy*h*.45)} ${q[1]+s*(uy*h+ux*h*.45)}L${q[0]+s*(ux*h+uy*h*.45)} ${q[1]+s*(uy*h-ux*h*.45)}Z" fill="var(--acc)"/>`,mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,lab=Math.round(S.p[m.k])+' mm',lw=lab.length*fs*.52+fs*.6;
+ return`<svg viewBox="${vb.join(' ')}" role="img" aria-label="Skizze: ${m.t}">${body}<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="var(--acc)" stroke-width="4" vector-effect="non-scaling-stroke"/>${aro(a,1)}${aro(b,-1)}<rect x="${mx-lw/2}" y="${my-fs*.8}" width="${lw}" height="${fs*1.35}" rx="${fs*.2}" fill="var(--acc)"/><text x="${mx}" y="${my+fs*.28}" font-size="${fs}" font-weight="600" text-anchor="middle" fill="light-dark(#fff,#1b1008)">${lab}</text></svg>`}
+function mLine(m){if(!R)return;if(meas){sc.remove(meas);meas.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose()})}meas=new THREE.Group();const[a,b]=m.L(S.p).map(q=>V3(q[0],q[1],q[2]-FZ)),d=b.clone().sub(a),l=d.length()||1,mat=new THREE.MeshBasicMaterial({color:0xff3d1a,depthTest:false});
+ const cy=new THREE.Mesh(new THREE.CylinderGeometry(9,9,l,10),mat);cy.position.copy(a).add(b).multiplyScalar(.5);cy.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());meas.add(cy);
+ [[a,-1],[b,1]].forEach(([q,s])=>{const c=new THREE.Mesh(new THREE.ConeGeometry(30,80,14),mat);c.position.copy(q).add(d.clone().normalize().multiplyScalar(-s*40));c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize().multiplyScalar(s));meas.add(c)});meas.children.forEach(o=>o.renderOrder=10);sc.add(meas);dirty=1}
+function mShow(){const L=steps();mi=Math.max(0,Math.min(mi,L.length-1));const m=L[mi],src=[...VF,...DF].find(a=>a[0]===m.k);$('m-title').textContent=m.t;$('m-count').textContent=`Schritt ${mi+1} von ${L.length}`;$('m-sk').innerHTML=sketch(m,S.p);
+ $('m-how').innerHTML=`<dt>Von</dt><dd>${m.von}</dd><dt>Bis</dt><dd>${m.bis}</dd><dt>Wo</dt><dd>${m.wo}</dd><dt>Werkzeug</dt><dd>${m.mit}</dd>`;$('m-tip').textContent=m.tip||'';$('m-tip').hidden=!m.tip;
+ $('m-in').value=S.p[m.k];$('m-src').textContent=S.m[m.k]?'Selbst gemessen':'Bisher: '+(src&&src[2]?src[2]:'Vorgabe');$('m-back').disabled=mi===0;$('m-ok').textContent=mi===L.length-1?'Übernehmen, dann Befestigung':'Übernehmen und weiter';
+ $('m-list').innerHTML=L.map((s,i)=>`<li><button type="button" id="ms-${s.k}" data-mi="${i}" class="${S.m[s.k]?'ok':''} ${i===mi?'on':''}"${i===mi?' aria-current="step"':''}>${s.t}</button></li>`).join('');
+ if(R){fur.visible=false;mLine(m);if(m.st!==state)setState(m.st||'drive');view(m.v==='t'?'top':m.v==='s'?'door':'rear')}}
+const snap=()=>new Map(M.parts.map(q=>[q.id,JSON.stringify([q.w,q.h,q.poly,q.holes,q.dr,q.n])]));
+function mApply(k,v,mark){const a=snap(),bad0=M.checks.filter(c=>!c.ok).length;S.p[k]=v;if(mark)S.m[k]=true;save();fill();render();const b=snap(),ch=[...b].filter(([i,j])=>a.get(i)!==j).map(x=>x[0]),bad=M.checks.filter(c=>!c.ok);
+ $('m-eff').innerHTML=ch.length?`Neu berechnet: ${ch.length} Brett${ch.length>1?'er':''} geändert (${ch.slice(0,10).join(', ')}${ch.length>10?' …':''}).`+(bad.length?` <b style="color:var(--acc)">Offen: ${bad.map(c=>c.t).join(' ')}</b>`:bad0?' Alle Prüfpunkte passen jetzt.':''):'Kein Brett ändert sich.'+(bad.length?` <b style="color:var(--acc)">Offen: ${bad.map(c=>c.t).join(' ')}</b>`:'')}
+function mOpen(on){mOn=on;$('pane-mess').hidden=!on;$('pane-chk').hidden=on;document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===(on?'mess':'chk'))||b.setAttribute('aria-pressed',b.dataset.t===(on?'mess':'chk')));
+ if(on){$('m-eff').textContent='';mShow()}else if(R){fur.visible=true;if(meas){sc.remove(meas);meas=null}setState('drive');view('iso')}}
+$('tabs').addEventListener('click',e=>{const t=e.target.dataset.t;if(t)mOpen(t==='mess')});
+$('go-mess').addEventListener('click',()=>{const L=steps();const j=L.findIndex(s=>!S.m[s.k]);mi=j<0?0:j;mOpen(true);$('tabs').scrollIntoView({block:'start',behavior:'smooth'})});
+$('m-in').addEventListener('change',e=>{const v=parseFloat(e.target.value),m=steps()[mi];if(!(v>=0&&v<=4000)){e.target.value=S.p[m.k];return}mApply(m.k,v,false);$('m-sk').innerHTML=sketch(m,S.p);mLine(m)});
+$('m-in').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('m-ok').click()}});
+$('m-ok').addEventListener('click',()=>{const L=steps(),m=L[mi],v=parseFloat($('m-in').value);if(!(v>=0&&v<=4000)){$('m-in').focus();return}mApply(m.k,v,true);if(mi<L.length-1){mi++;const eff=$('m-eff').innerHTML;mShow();$('m-eff').innerHTML=eff;$('m-in').focus({preventScroll:true});$('m-in').select()}else{mOpen(false);$('befestigung').scrollIntoView({behavior:'smooth'})}});
+$('m-skip').addEventListener('click',()=>{if(mi<steps().length-1){mi++;$('m-eff').textContent='';mShow()}});
+$('m-back').addEventListener('click',()=>{if(mi>0){mi--;$('m-eff').textContent='';mShow()}});
+$('m-list').addEventListener('click',e=>{const i=e.target.dataset.mi;if(i!=null){mi=+i;$('m-eff').textContent='';mShow()}});
+$('m-copy').addEventListener('click',async e=>{const t=steps().map(s=>`${s.t}: ${S.p[s.k]} mm${S.m[s.k]?' (gemessen)':' (Annahme)'}`).join('\n');try{await navigator.clipboard.writeText(t);e.target.textContent='Kopiert'}catch(x){e.target.textContent='Kopieren nicht erlaubt'}setTimeout(()=>e.target.textContent='Messwerte kopieren',2500)});
+fill();render();setState('drive');mOpen(false);
+}
+</script></body></html>
