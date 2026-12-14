@@ -189,7 +189,7 @@ details.fs{margin-top:14px;border-top:1px solid var(--line);padding-top:4px}deta
 <nav class="pnav noprint" id="pnav" aria-label="Bereiche"><button data-pg="modell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15V9l3-4h9l3 4h1a2 2 0 0 1 2 2v4z M3 15h18M7 18.5a1.5 1.5 0 1 0 0-.01M17 18.5a1.5 1.5 0 1 0 0-.01"/></svg>Modell</button><button data-pg="bretter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v5H4zM4 14h10v5H4z"/></svg>Bretter</button><button data-pg="zuschnitt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM12 4v16M3 11h9"/></svg>Material</button><button data-pg="befestigung"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 5v14M5 12h14"/></svg>Befestigung</button><button data-pg="infos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Infos</button></nav>
 <script>
 /*CORE*/
-const DEF={W:1775,WA:1392,H:1406,Ltop:1370,Lfront:2300,seatH:580,benchR:1040,acL:450,acD:260,acH:850,acR:600,var:'A',doorX:1400,doorW:1030,archH:300,archX:450,archL:800,belt:850,taper:130,mL:1900,mW:1300,mT:100,bedH:680,sH:800,kL:650,dg:60,hH:1250,hL:400,gap:30,rg:30,rows:2};
+const DEF={W:1775,WA:1392,H:1406,Ltop:1370,Lfront:2300,seatH:580,benchR:1040,acL:450,acD:260,acH:850,acR:600,var:'A',kt:'brett',koL:550,koD:330,koH:90,doorX:1400,doorW:1030,archH:300,archX:450,archL:800,belt:850,taper:130,mL:1900,mW:1300,mT:100,bedH:680,sH:800,kL:400,dg:60,hH:1250,hL:400,gap:30,rg:30,rows:2};
 const FZ=12,COOL=[618,376,442],EURO=[600,400,320];
 function build(p,fx={}){
  const t=15,td=18,tb=27,fl=Math.floor,ce=Math.ceil,parts=[];
@@ -203,7 +203,7 @@ function build(p,fx={}){
  add('F2','Boden','Bodenplatte Mitte',12,'xy',f2-2,fw,[[f2,aw+5,-12]],{note:'Zurrösen und Schraubpunkte am Fahrzeug anzeichnen.'});
  add('F3','Boden','Bodenplatte Küche',12,'xy',(p.var==='B'?Math.max(xe,p.doorX-20):xe)-xe+p.kL,p.W-aw-5-ys+280,[[xe+2,ys-280,-12]],{note:'Vor dem Sägen mit Sitzbankfuß und Trittstufe der Schiebetür abgleichen.'});
  // Podest
- const VB=p.var==='B',acHe=VB?Math.min(p.acH,p.acR):p.acH,acT=acHe-FZ,acOn=p.acL>0&&p.acD>0&&acHe>0,nt=acOn&&acT>hw-10,n1=p.acL+30-x0,n2=p.acD+30-y0,dw=P/2-2,notch=nt&&n2>0&&n1>0;
+ const VB=p.var==='B',KB=p.kt!=='fach',acHe=VB?Math.min(p.acH,p.acR):p.acH,acT=acHe-FZ,acOn=p.acL>0&&p.acD>0&&acHe>0,nt=acOn&&acT>hw-10,n1=p.acL+30-x0,n2=p.acD+30-y0,dw=P/2-2,notch=nt&&n2>0&&n1>0;
  const yL=Math.max(ce(aw)+10,acOn&&acHe>40?p.acD+30:0),yR=y0+p.mW-t;let B=878;const r2=yR-(yL+t+B)-t,mid=r2>=90,b2=mid?r2:0;if(!mid)B=yR-yL-t;const yM=yL+t+B,wIn=B-68;
  add('B1','Bettpodest','Deckplatte Heck',td,'xy',dw,p.mW,[[x0,y0,hw]],{poly:notch?[[n1,0],[dw,0],[dw,p.mW],[0,p.mW],[0,n2],[n1,n2]]:null,note:(notch?'Ecke frei für den Klimakasten. ':'')+'Lüftungslöcher Ø 30 im Raster von etwa 150 bohren, 100 Abstand zum Rand.'});
  add('B2','Bettpodest','Deckplatte Mitte',td,'xy',dw,p.mW,[[x0+P/2+2,y0,hw]],{note:'Lüftungslöcher wie bei B1.'});
@@ -244,7 +244,7 @@ function build(p,fx={}){
  add('H8','Hochschrank','Blende neben dem Bett',t,'xz',bw,zU,BI([ys,0]));
  add('H9','Hochschrank','Tür oben',t,'xz',bw-4,hz,bx.map(x=>[x+2,ys,zU+t+2]),{holes:[[(bw-4)/2-45,hz-60,90,28]],note:'Verschluss mit Druckknopf, damit sie beim Fahren zu bleibt.'});
  add('H10','Hochschrank','Rückleiste oben',t,'xz',bw,80,BI([ys+dep(hH)-t,hH-t-80]),{note:'Kippsicherung. Wird an ein Gewinde in der Seitenwand geschraubt.'});
- const SL=Math.max(300,P-p.hL),sx=xe-SL,sh=p.sH-t,iw2=SL-2*t,c1=fl((iw2-t)/2);
+ const SL=Math.max(300,P-p.hL),sx=xe-SL,sh=p.sH-t,iw2=SL-2*t,c1=KB&&!VB?Math.min(iw2-t-120,Math.max(fl((iw2-t)/2),p.koL+20)):fl((iw2-t)/2);
  if(!VB){
  add('S1','Seitenschrank','Seite',t,'yz',D,sh,[[sx,ys,0],[xe-t,ys,0]],{poly:side(sh),note:nd});
  add('S2','Seitenschrank','Boden',t,'xy',iw2,D-nw-t,[[sx+t,ys+t,0]]);
@@ -257,25 +257,26 @@ function build(p,fx={}){
  add('S8','Seitenschrank','Klappe',t,'xy',SL/2-1,dep(sh+t),[[sx,ys,sh],[sx+SL/2+1,ys,sh]],{note:'Grifföffnung Ø 35 nahe der Vorderkante.'})}
  const ld=dep(sh+t),l1=SL/2-1;
  // Küche an der Schiebetür
- const qx=(VB?xR:xe)+2,kL=p.kL,qi=kL-2*t,DQ=Math.max(200,D-Math.max(0,p.dg-p.gap)),dq=z=>dep(z)-(D-DQ),cs=350,ck=qi-t-cs,xs=qx+t+ck+t,zk=sh-130,zf=430;
+ const qx=(VB?xR:xe)+2,kL=p.kL,qi=kL-2*t,DQ=Math.max(200,D-Math.max(0,p.dg-p.gap)),dq=z=>dep(z)-(D-DQ),ck=KB?fl((qi-t)/2):qi-t-350,cs=qi-t-ck,xs=qx+t+ck+t,zk=sh-130,zf=430;
  const sq=sh>belt?[[0,0],[DQ,0],[DQ,belt],[dq(sh),sh],[0,sh]]:null,qr=dq(sh)-t;
  add('Q1','Küche','Seite',t,'yz',DQ,sh,[[qx,ys,0],[qx+kL-t,ys,0]],{poly:sq,note:'Steht teils in der Schiebetüröffnung. Türverkleidung und Dichtung müssen frei bleiben.'});
  add('Q2','Küche','Boden',t,'xy',qi,DQ,[[qx+t,ys,0]],{note:'Unter den Kanistern mit Siegel oder Wanne gegen Wasser schützen.'});
- add('Q3','Küche','Trennwand',t,'yz',qr-t,sh-t,[[qx+t+ck,ys+t,t]],{holes:[[qr-t-100,sh-260,60,60]],note:'Durch die Öffnung läuft der Frischwasserschlauch zum Hahn.'});
+ if(KB)add('Q3','Küche','Trennwand',t,'yz',qr-t,400,[[qx+t+ck,ys+t,t]],{note:'Trennt Frischwasser und Abwasser. Endet unter dem Becken.'});else add('Q3','Küche','Trennwand',t,'yz',qr-t,sh-t,[[qx+t+ck,ys+t,t]],{holes:[[qr-t-100,sh-260,60,60]],note:'Durch die Öffnung läuft der Frischwasserschlauch zum Hahn.'});
  add('Q4','Küche','Rückleiste',t,'xz',qi,80,[[qx+t,ys+qr,t],[qx+t,ys+qr,sh-80]],{note:'Unten hält sie die Kanister. Dazwischen bleibt die Rückseite offen, so sind sie durch die Schiebetür erreichbar.'});
- add('Q5','Küche','Kocherboden',t,'xy',cs,qr-t,[[xs,ys+t,zk]],{note:'Mit Alublech belegen. Platz für einen Kocher bis 340 mm Breite.'});
- add('Q6','Küche','Fach über Frischwasser',t,'xy',cs,qr-t,[[xs,ys+t,zf]]);
- add('Q7','Küche','Tür Abwasser und Spüle',t,'xz',ck-4,sh-t-4,[[qx+t+2,ys,t+2]],{holes:[[ck/2-47,sh-100,90,28]]});
- add('Q8','Küche','Türflügel Frischwasser',t,'xz',cs/2-3,zk-t-4,[[xs+2,ys,t+2],[xs+cs/2+1,ys,t+2]],{holes:[[cs/4-31,zk-90,60,28]],note:'Zwei schmale Flügel, weil neben der Sitzbank wenig Platz ist.'});
- add('Q9','Küche','Blende Kocher',t,'xz',cs,130,[[xs,ys,zk]]);
- const q1=t+ck+7,qd=dq(sh+t);
- add('Q10','Küche','Arbeitsplatte mit Spüle',t,'xy',q1,qd,[[qx,ys,sh]],{holes:[[t+(ck-160)/2,(qd-305)/2,160,305]],note:'Ausschnitt für ein Becken GN 1/3 (325 × 176). Vor dem Sägen am Becken prüfen.'});
- add('Q11','Küche','Abdeckung Kocher',t,'xy',kL-q1-2,qd,[[qx+q1+2,ys,sh]],{mo:['qlid'],note:'Lose aufgelegt und gesichert. Beim Kochen ganz abnehmen.'});
- add('Q12','Küche','Klapptisch',t,'yz',qd,380,[[qx+kL,ys,sh-380]],{mo:['table'],note:'Klavierband an der Oberkante der vorderen Seite, zwei Klappkonsolen.'});
+ if(!KB){add('Q5','Küche','Kocherboden',t,'xy',cs,qr-t,[[xs,ys+t,zk]],{note:'Mit Alublech belegen. Platz für einen Kocher bis 340 mm Breite.'});
+ add('Q6','Küche','Fach über Frischwasser',t,'xy',cs,qr-t,[[xs,ys+t,zf]])}
+ if(KB)add('Q7','Küche','Tür',t,'xz',qi-4,sh-t-4,[[qx+t+2,ys,t+2]],{holes:[[(qi-4)/2-45,sh-100,90,28]],note:'Dahinter stehen beide Kanister unter der Spüle.'});else add('Q7','Küche','Tür Abwasser und Spüle',t,'xz',ck-4,sh-t-4,[[qx+t+2,ys,t+2]],{holes:[[ck/2-47,sh-100,90,28]]});
+ if(!KB){add('Q8','Küche','Türflügel Frischwasser',t,'xz',cs/2-3,zk-t-4,[[xs+2,ys,t+2],[xs+cs/2+1,ys,t+2]],{holes:[[cs/4-31,zk-90,60,28]],note:'Zwei schmale Flügel, weil neben der Sitzbank wenig Platz ist.'});
+ add('Q9','Küche','Blende Kocher',t,'xz',cs,130,[[xs,ys,zk]])}
+ const q1=KB?kL:t+ck+7,qd=dq(sh+t),skx=KB?(kL-160)/2:t+(ck-160)/2,hK=p.koL+50,bwK=Math.min(qd,Math.max(p.koD+40,300));
+ add('Q10','Küche','Arbeitsplatte mit Spüle',t,'xy',q1,qd,[[qx,ys,sh]],{holes:[[skx,(qd-305)/2,160,305]],note:'Ausschnitt für ein Becken GN 1/3 (325 × 176). Vor dem Sägen am Becken prüfen.'});
+ if(!KB)add('Q11','Küche','Abdeckung Kocher',t,'xy',kL-q1-2,qd,[[qx+q1+2,ys,sh]],{mo:['qlid'],note:'Lose aufgelegt und gesichert. Beim Kochen ganz abnehmen.'});
+ if(KB)add('Q12','Küche','Kochbrett',t,'yz',bwK,hK,[[qx+kL,ys,sh-hK]],{mo:['table'],note:`Klavierband an der Oberkante der vorderen Seite, zwei Klappkonsolen für mindestens 15 kg. Hitzefeste Platte oder Alublech auflegen, ringsum eine Leiste 15 mm hoch, damit der Kocher nicht rutscht.`});else add('Q12','Küche','Klapptisch',t,'yz',qd,380,[[qx+kL,ys,sh-380]],{mo:['table'],note:'Klavierband an der Oberkante der vorderen Seite, zwei Klappkonsolen.'});
+ const ko=VB?[bx[0]+(bw-p.koL)/2,ys+t+20,nh+t,p.koL,p.koD,p.koH]:[sx+t+(c1-p.koL)/2,ys+t+15,t,p.koL,p.koH,p.koD],koOk=VB?bw>=p.koL+20&&D-t-20>=p.koD&&zU-nh-t>=p.koH+20:c1>=p.koL+20&&sh-t>=p.koD+20&&D-nw-t>=p.koH+30;
  // Befestigung
  const G=i=>parts.find(q=>q.id===i),yk=ys+Math.round(DQ*.4),pts=[
  ['A1','Boden','Podest, vorn links',1040,450],['A2','Boden','Podest, vorn rechts',1040,1050],['A3','Boden','Podest, hinten links',720,450],['A4','Boden','Podest, hinten rechts',720,1050],
- ['A5','Boden','Küche, hinten',qx+200,yk],['A6','Boden','Küche, vorn',qx+kL-200,yk],
+ ['A5','Boden','Küche, hinten',qx+Math.min(200,Math.round(kL*.3)),yk],['A6','Boden','Küche, vorn',qx+kL-Math.min(200,Math.round(kL*.3)),yk],
  ['W1','Wand rechts','Hochschrank oben',bx[0]+bw/2,hH-t-40+FZ]].concat(VB?[['W2','Wand rechts','Hochschrank Mitte',bx[fl(nB/2)]+bw/2,hH-t-40+FZ],['W3','Wand rechts','Hochschrank vorn',bx[nB-1]+bw/2,hH-t-40+FZ]]:[['W2','Wand rechts','Seitenschrank hinten',sx+SL*.25,sh-40+FZ],['W3','Wand rechts','Seitenschrank vorn',sx+SL*.8,sh-40+FZ]],[['W4','Wand rechts','Küche, hintere Türsäule',qx+50,sh-40+FZ],
  ['W5','Wand links','Bett hinten',wl+120,hw-40+FZ],['W6','Wand links','Bett vorn',xe-130,hw-40+FZ]]).map(a=>{const u=fx[a[0]]||{};return{id:a[0],ort:a[1],name:a[2],x:Math.round(u.x??a[3]),v:Math.round(u.v??a[4]),art:u.art||(a[0][0]==='A'?'Freie Sitzaufnahme':'Karosseriegewinde'),gw:u.gw||'?',m:!!u.m,ok:true,msg:''}});
  const pt=i=>pts.find(q=>q.id===i),no=(q,m)=>{q.ok=false;q.msg=m},dia=q=>(q.gw==='?'?10:+q.gw.slice(1))+1;
@@ -308,10 +309,12 @@ function build(p,fx={}){
  c(p.rows<2||rows===2,rows===2?'Dahinter passen zwei weitere Euroboxen auf denselben Auszug.':'Kurzer Auszug, der Raum dahinter ist über die Deckplatte Mitte erreichbar.','Für zwei Reihen ist das Podest zu kurz. Gerechnet wird mit einer Reihe.'),
  c(inD>=100&&ent>=400,`Küche steht ${inD} mm in der Schiebetür, ${ent} mm Einstieg bleiben frei.`,`Küche steht ${inD} mm in der Schiebetür, Einstieg ${ent} mm. Ziel sind mindestens 400 mm Einstieg.`),
  c(gang>=250,`Zwischen Sitzbank und Küche bleiben ${gang} mm.`,`Zwischen Sitzbank und Küche nur ${gang} mm. Türen und Gurtschloss prüfen.`),
- c(ck>=190&&DQ>=330&&zf-t>=300,`Platz für Frischwasser ${cs} × ${qr-t} × ${zf-t} mm, für Abwasser ${r(ck)} × ${qr-t} × ${r(sh-t-200)} mm unter der Spüle.`,`Küche zu klein für Spüle und Kanister: Fach ${r(ck)} mm breit, ${DQ} mm tief.`),
+ KB?c(ck>=150&&cs>=150&&DQ>=330,`Unter der Spüle nebeneinander: Frischwasser ${cs} × ${qr-t} × ${r(sh-t-200)} mm, Abwasser ${ck} × ${qr-t} × ${r(sh-t-200)} mm.`,`Küche zu schmal für zwei Kanister: Fächer ${cs} und ${ck} mm breit.`):c(ck>=190&&DQ>=330&&zf-t>=300,`Platz für Frischwasser ${cs} × ${qr-t} × ${zf-t} mm, für Abwasser ${r(ck)} × ${qr-t} × ${r(sh-t-200)} mm unter der Spüle.`,`Küche zu klein für Spüle und Kanister: Fach ${r(ck)} mm breit, ${DQ} mm tief.`),
+  ...(KB?[c(qx+kL+t+hK<=p.Lfront-10,`Hochgeklappt endet das Kochbrett ${r(p.Lfront-qx-kL-t-hK)} mm vor der Lehne des Beifahrersitzes.`,`Hochgeklappt reicht das Kochbrett ${r(qx+kL+t+hK-p.Lfront+10)} mm in die Lehne des Beifahrersitzes. Sitz zum Kochen nach vorn schieben (Verstellweg prüfen) oder Küche kürzer bauen.`)]:[]),
+  KB?c(bwK>=p.koD+20&&sh-hK>=20&&koOk,`Kochbrett ${hK} × ${bwK} mm klappt zum Kochen nach vorn in den Einstieg, der Kocher ${p.koL} × ${p.koD} mm passt drauf. Dabei bleiben ${Math.max(0,ent-hK)} mm Einstieg. Verstaut wird er ${VB?'liegend im hinteren Hochschrankfach über dem Radkasten und am Heck herausgezogen':'hochkant im hinteren Fach des Seitenschranks'}.`,!koOk?`Kocher ${p.koL} × ${p.koD} × ${p.koH} mm findet keinen Stauplatz im ${VB?'Hochschrank':'Seitenschrank'}.`:bwK<p.koD+20?`Kochbrett nur ${bwK} mm breit, zu schmal für den Kocher.`:`Kochbrett ${hK} mm lang stößt heruntergeklappt auf den Boden. Küche höher bauen.`):c(cs-10>=p.koL&&qr-t-10>=p.koD&&115>=p.koH,`Kocher passt ins Kocherfach unter der Abdeckung.`,`Kocher ${p.koL} mm breit passt nicht ins Kocherfach (${cs-10} mm frei). Kochbrett wählen.`),
  c(p.sH>=zU&&hH<=1300&&hH>=zU+200,VB?`Hochschrank ${nB} Fächer breit bis ${r(p.doorX-xR)} mm vor die Schiebetür, unten durchgehend vom Heck aus beladbar.`:'Schrankhöhen passen zur Matratze und zur Dachschräge.',`Schrankhöhen prüfen: Seitenschrank mindestens ${zU}, Hochschrank ${zU+200} bis 1300 mm.`)];
  const bf=pts.filter(q=>!q.ok);checks.push(c(!bf.length,pts.every(q=>q.m)?'Alle 12 Befestigungspunkte treffen Schiene oder Leiste.':`Befestigung ist mit Zielpunkten geplant, ${pts.filter(q=>!q.m).length} von 12 sind noch einzumessen.`,`Befestigung: ${bf.map(q=>q.id).join(', ')} ${bf.length>1?'passen':'passt'} noch nicht.`));
- return{parts,checks,kg,pts,ang:rails.length*wy.length,g:{aw,x0,P,F,hw,ys,D,y0,dx,dy,Lx,rows,sh,ld,yL,sx,t,xe,notch,n1,n2,acOn,acHe,VB,qx,kL,qr,xs,cs,ck,zk,wIn,qd,q1,mid}};
+ return{parts,checks,kg,pts,ang:rails.length*wy.length,g:{aw,x0,P,F,hw,ys,D,y0,dx,dy,Lx,rows,sh,ld,yL,sx,t,xe,notch,n1,n2,acOn,acHe,VB,KB,ko,skx,hK,bwK,qx,kL,qr,xs,cs,ck,zk,wIn,qd,q1,mid}};
 }
 function area(q){let a=0;q.poly.forEach((v,i)=>{const n=q.poly[(i+1)%q.poly.length];a+=v[0]*n[1]-n[0]*v[1]});return Math.abs(a)/2-q.holes.reduce((s,h)=>s+h[2]*h[3],0)}
 function pack(parts,SW,SH,k=4){const out={};for(const th of[18,15,12]){let it=[];parts.filter(q=>q.th===th).forEach(q=>{for(let i=0;i<q.n;i++)it.push({id:q.id,w:Math.max(q.w,q.h),h:Math.min(q.w,q.h)})});
@@ -352,10 +355,10 @@ function buyList(pk){const g=M.g,P=M.parts,L=(f)=>P.filter(f).reduce((a,q)=>a+q.
   ['ro','Zinkspray, Hohlraumwachs, Schraubensicherung mittelfest','OBI','','']]],
  ['Beschläge',[
   ['az',`1 Paar Schwerlastauszüge, höchstens ${g.P-20} mm lang, für eine ${g.Lx} mm lange Wanne, mit Verriegelung, ab ${g.rows>1?150:100} kg`,'online','',''],
-  ['sc','Scharniere für Klappen und Türen, 1 Klavierband 360 mm, 2 Klappkonsolen für den Tisch','OBI','',''],
+  ['sc',`Scharniere für Klappen und Türen, 1 Klavierband ${g.KB?g.bwK:360} mm, 2 Klappkonsolen für ${g.KB?'das Kochbrett, je mindestens 15 kg':'den Tisch'}`,'OBI','',''],
   ['pl','Druckknopfschlösser (Push-Lock), damit beim Fahren nichts aufgeht','Campingbedarf','',''],
   ['gu','2 Spanngurte für die Kanister, Zurrschienen für den Auszug','OBI','',''],
-  ['ar','Antirutschmatte für Fächer und Auszug','OBI','','']]],
+  ['ar','Antirutschmatte für Fächer und Auszug','OBI','',''],...(g.KB?[['hp','Hitzefeste Platte oder Alublech für das Kochbrett, Leiste 15 mm als Rand','OBI','','']]:[])]],
  ['Küche, Wasser, Strom',[
   ['sp','Spülbecken GN 1/3 mit Ablauf, Wasserhahn, Tauchpumpe 12 V, Trinkwasserschlauch, Abwasserschlauch, Schlauchschellen','Campingbedarf','',''],
   ['fw',`1 Frischwasserkanister, höchstens ${g.cs-20} × ${g.qr-35} × 380 mm`,'Campingbedarf','',''],
@@ -373,16 +376,16 @@ let BUY=[];
 function okTxt(){const n=M.checks.filter(c=>c.ok).length;$('okmore').textContent=$('chk').classList.contains('all')?'Nur offene Punkte zeigen':`${n} von ${M.checks.length} Punkten passen. Alle zeigen`}
 function setPage(p,top){document.body.dataset.pg=p;document.querySelectorAll('#pnav button').forEach(b=>b.dataset.pg===p?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));try{history.replaceState(null,'','#'+p)}catch(e){}if(top!==false&&!DESK&&matchMedia('(max-width:1024px)').matches)scrollTo(0,0)}
 const VF=[['W','Breite innen, größte','Transporter-Datenblatt 2012–2023'],['WA','Breite zwischen den Radkästen','Transporter-Datenblatt 2012–2023'],['H','Höhe innen','Transporter-Datenblatt, Himmel kann niedriger sein'],['Ltop','Hecktür bis Rückenlehne, 2. Reihe','Annahme. Auf Höhe der Lehne messen'],['Lfront','Hecktür bis Lehne der Vordersitze','Annahme. Auf Betthöhe messen'],['seatH','Höhe der umgeklappten Bank','Annahme. Ab Fahrzeugboden'],['benchR','Wand Fahrerseite bis Außenkante Bank','Annahme. Mit Gurtschloss messen'],['acL','Klimakasten: Länge ab Hecktür','Annahme'],['acD','Klimakasten: Tiefe ab Seitenwand','Annahme. An der dicksten Stelle'],['acH','Klimakasten: Höhe','Annahme. Ab Fahrzeugboden'],['acR','Klimakasten nach Rückbau: Resthöhe','Nur Variante B. 0 heißt ganz entfernt'],['doorX','Hecktür bis Beginn Schiebetüröffnung','Annahme. Hintere Kante der Öffnung'],['doorW','Breite der Schiebetüröffnung','Datenblatt'],['archH','Höhe des Radkastens','Annahme'],['archX','Hecktür bis Radkasten','Annahme, nur für das Modell'],['archL','Länge des Radkastens','Annahme, nur für das Modell'],['belt','Höhe, ab der die Wand schräg wird','Annahme. Ab Fahrzeugboden'],['taper','Schräge der Wand bei 1300 mm Höhe','Annahme. Abstand nach innen']];
-const DF=[['mL','Matratze Länge'],['mW','Matratze Breite'],['mT','Matratze Dicke','Annahme, bitte prüfen'],['bedH','Betthöhe ohne Matratze'],['sH','Höhe Seitenschrank und Küche'],['kL','Länge der Küche'],['dg','Luft zwischen Küche und Schiebetür','Annahme. Türverkleidung prüfen'],['hH','Höhe Hochschrank'],['hL','Breite Hochschrank'],['gap','Luft zur Seitenwand'],['rg','Luft zur Hecktür']];
+const DF=[['mL','Matratze Länge'],['mW','Matratze Breite'],['mT','Matratze Dicke','Annahme, bitte prüfen'],['bedH','Betthöhe ohne Matratze'],['sH','Höhe Seitenschrank und Küche'],['kL','Länge der Küche'],['koL','Kocher Breite'],['koD','Kocher Tiefe'],['koH','Kocher Höhe'],['dg','Luft zwischen Küche und Schiebetür','Annahme. Türverkleidung prüfen'],['hH','Höhe Hochschrank'],['hL','Breite Hochschrank'],['gap','Luft zur Seitenwand'],['rg','Luft zur Hecktür']];
 const MODS={Boden:0xb98f58,Bettpodest:0xe6c48a,Heckauszug:0xd9a45d,Küche:0xd0683d,Hochschrank:0x7f9a9b,Seitenschrank:0x9fb5b2,Befestigung:0xb4c0c6};
 let S={p:{...DEF},m:{},fmt:'2500x1250',off:[],fx:{},buy:{}};
-try{let o=JSON.parse(localStorage.getItem(KEY));if(!o){o=JSON.parse(localStorage.getItem('camper-transit-1'));if(o&&o.p){delete o.p.sH;o.off=[]}}if(o&&o.p)S={...S,...o,p:{...DEF,...o.p}}}catch(e){}
+try{let o=JSON.parse(localStorage.getItem(KEY));if(!o){o=JSON.parse(localStorage.getItem('camper-transit-1'));if(o&&o.p){delete o.p.sH;o.off=[]}}if(o&&o.p){if(!o.p.kt&&(o.p.kL===600||o.p.kL===650))o.p.kL=400;S={...S,...o,p:{...DEF,...o.p}}}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let M,state='drive',sel='Q1',ex=0,A={s:0,c:0,d:0};
 const fld=(a,v)=>`<div class="f"><label for="i-${a[0]}">${a[1]}${a[2]?`<small>${a[2]}</small>`:''}</label><input type="number" id="i-${a[0]}" data-k="${a[0]}" step="5" min="0" max="4000" inputmode="numeric">${v?`<label class="m" for="m-${a[0]}"><input type="checkbox" id="m-${a[0]}" data-m="${a[0]}">selbst nachgemessen</label>`:''}</div>`;
-$('form').innerHTML=`<details class="fs"${DESK?' open':''}><summary>Fahrzeugmaße einstellen</summary><fieldset><legend class="vh">Fahrzeug, in mm</legend>${VF.map(a=>fld(a,1)).join('')}</fieldset></details><details class="fs"${DESK?' open':''}><summary>Ausbaumaße einstellen</summary><fieldset><legend class="vh">Ausbau, in mm</legend>${DF.map(a=>fld(a)).join('')}<div class="f" style="grid-template-columns:1fr"><label for="rows">Heckauszug</label><select id="rows"><option value="1">Kurz: Kühlbox und eine Eurobox</option><option value="2">Lang: dahinter zwei weitere Euroboxen</option></select></div><div class="f" style="grid-template-columns:1fr"><label for="fmt">Plattenformat</label><select id="fmt"><option value="2500x1250">2500 × 1250</option><option value="3000x1500">3000 × 1500</option></select></div></fieldset></details>`;
+$('form').innerHTML=`<details class="fs"${DESK?' open':''}><summary>Fahrzeugmaße einstellen</summary><fieldset><legend class="vh">Fahrzeug, in mm</legend>${VF.map(a=>fld(a,1)).join('')}</fieldset></details><details class="fs"${DESK?' open':''}><summary>Ausbaumaße einstellen</summary><fieldset><legend class="vh">Ausbau, in mm</legend>${DF.map(a=>fld(a)).join('')}<div class="f" style="grid-template-columns:1fr"><label for="kt">Kocherplatz</label><select id="kt"><option value="brett">Kochbrett an der Küche, Kocher verstaut</option><option value="fach">Kocherfach in der Küche (bis 340 mm Breite)</option></select></div><div class="f" style="grid-template-columns:1fr"><label for="rows">Heckauszug</label><select id="rows"><option value="1">Kurz: Kühlbox und eine Eurobox</option><option value="2">Lang: dahinter zwei weitere Euroboxen</option></select></div><div class="f" style="grid-template-columns:1fr"><label for="fmt">Plattenformat</label><select id="fmt"><option value="2500x1250">2500 × 1250</option><option value="3000x1500">3000 × 1500</option></select></div></fieldset></details>`;
 $('mods').innerHTML=Object.keys(MODS).map((m,i)=>`<label for="mod${i}"><input type="checkbox" id="mod${i}" data-mod="${m}">${m}</label>`).join('')+'<label for="modv"><input type="checkbox" id="modv" data-mod="Fahrzeug">Fahrzeug</label>';
-function fill(){[...VF,...DF].forEach(a=>$('i-'+a[0]).value=S.p[a[0]]);VF.forEach(a=>$('m-'+a[0]).checked=!!S.m[a[0]]);$('fmt').value=S.fmt;$('rows').value=S.p.rows;document.querySelectorAll('[data-mod]').forEach(e=>e.checked=!S.off.includes(e.dataset.mod))}
+function fill(){[...VF,...DF].forEach(a=>$('i-'+a[0]).value=S.p[a[0]]);VF.forEach(a=>$('m-'+a[0]).checked=!!S.m[a[0]]);$('fmt').value=S.fmt;$('rows').value=S.p.rows;$('kt').value=S.p.kt;document.querySelectorAll('[data-mod]').forEach(e=>e.checked=!S.off.includes(e.dataset.mod))}
 // Zeichnung
 function dims(vals,px,min){const a=[...new Set(vals)].sort((x,y)=>x-y).map(v=>({v,p:px(v),q:px(v)}));const s=Math.sign(px(1)-px(0));a.forEach((e,i)=>{if(i&&(e.q-a[i-1].q)*s<min)e.q=a[i-1].q+min*s});return a}
 function draw(q){const W=360,mx=58,mt=30,mr=46,flat=q.w/q.h>9,sc=Math.min((W-mx-mr)/q.w,290/q.h),h=q.h*sc,w=q.w*sc,ox=mx+(W-mx-mr-w)/2,cplx=q.poly.length>4||q.holes.length||q.dr.length;
@@ -434,8 +437,9 @@ function scene3(){if(!R)return;clear(van);clear(fur);meshes=[];seats=[];const p=
  ext(box(g.x0+g.P/2,g.y0,mz,mw,p.mW,p.mT,0x6e8fa3),'Bettpodest','matA');ext(box(g.xe,g.y0,mz,g.F-2,p.mW,p.mT,0x7fa1b5),'Bettpodest','matB');
  const bx=g.dx+g.t+5,by=g.dy+g.t+10;ext(box(bx,by,35,EURO[0],EURO[1],EURO[2],0x8b969a),'Heckauszug','drawer');ext(box(bx,by+EURO[1]+10,35,COOL[0],COOL[1],COOL[2]-45,0xe4e8e8),'Heckauszug','drawer');ext(box(bx,by+EURO[1]+10,35+COOL[2]-43,COOL[0],COOL[1],43,0x30383a),'Heckauszug','drawer');
  if(g.rows>1)[0,1].forEach(i=>ext(box(bx+625,by+i*(EURO[1]+5),35,EURO[0],EURO[1]-2,EURO[2],0x7c878b),'Heckauszug','drawer'));
- ext(box(g.xs+30,g.ys+45,g.t,g.cs-60,g.qr-80,360,0x4f9fd0),'Küche');ext(box(g.qx+g.t+20,g.ys+45,g.t,Math.max(60,g.ck-40),g.qr-80,380,0x6f7472),'Küche');
- ext(box(g.xs+8,g.ys+35,g.zk+g.t,g.cs-16,270,75,0x2c3133),'Küche');ext(box(g.qx+g.t+(g.ck-156)/2,g.ys+(g.qd-300)/2,g.sh-135,156,300,140,0xb9c3c6),'Küche');
+ ext(box(g.xs+15,g.ys+45,g.t,Math.max(60,g.cs-30),g.qr-80,360,0x4f9fd0),'Küche');ext(box(g.qx+g.t+15,g.ys+45,g.t,Math.max(60,g.ck-30),g.qr-80,g.KB?360:380,0x6f7472),'Küche');
+ if(!g.KB)ext(box(g.xs+8,g.ys+35,g.zk+g.t,g.cs-16,270,75,0x2c3133),'Küche');ext(box(g.qx+g.skx-8,g.ys+(g.qd-300)/2,g.sh-135,176,300,140,0xb9c3c6),'Küche');
+ if(g.KB){const k=g.ko;ext(box(g.qx+g.kL+g.t+25,g.ys+(g.bwK-p.koD)/2,g.sh+g.t+2,p.koL,p.koD,p.koH,0x2c3133),'Küche','stove');ext(box(k[0],k[1],k[2],k[3],k[4],k[5],0x2c3133),g.VB?'Hochschrank':'Seitenschrank','stoveS')}
  // Fahrzeug
  if(g.acOn)van.add(box(0,0,f,p.acL,p.acD,p.acH,0xd8b13a));const dz=[[p.doorX,0],[p.doorX+p.doorW,0],[p.doorX+p.doorW,1300],[p.doorX,1300],[p.doorX,0]];van.add(line(dz.map(a=>V3(a[0],p.W+20,a[1]+f)),0xffffff));M.pts.forEach(q=>{const w=q.id[0]==='W',c=!q.ok?0xff4a2a:q.m?0x62d48a:0xffd84a,b=new THREE.Mesh(new THREE.SphereGeometry(20,16,12),new THREE.MeshBasicMaterial({color:c,depthTest:false,transparent:true}));b.renderOrder=9;b.position.copy(w?V3(q.x,q.y,q.v+f):V3(q.x,q.v,f));b.userData.fixp=1;fur.add(b);if(w){const l=line([V3(q.x,q.y,q.v+f),V3(q.x,q.y2,q.v+f)],c);fur.add(l)}});const L=p.Lfront+650;van.add(box(0,0,f-20,L,p.W,18,0x59666a));
  const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(0,p.archH*.6);sh.quadraticCurveTo(0,p.archH,p.archL*.3,p.archH);sh.lineTo(p.archL*.7,p.archH);sh.quadraticCurveTo(p.archL,p.archH,p.archL,p.archH*.6);sh.lineTo(p.archL,0);
@@ -453,7 +457,7 @@ function paint(){if(!R||!M)return;meshes.forEach(m=>{if(m.userData.q)m.material.
 const VEC={Boden:[0,-500,0],Bettpodest:[0,650,-500],Heckauszug:[-1100,0,0],Küche:[900,150,1300],Hochschrank:[-300,200,1100],Seitenschrank:[350,200,1100],Befestigung:[0,-800,0]};
 function pose(){if(!R)return;const g=M.g,p=S.p,s=A.s,c=A.c,d=A.d,e=ex/100,lift=Math.sin(Math.PI*s)*110;meshes.forEach(m=>{const u=m.userData,mo=u.mo,o=new THREE.Vector3();let rot=0,pv=null,ax='x';
  if(mo==='front')o.set(-(1-s)*(g.F+2),(1-s)*18+lift,0);if(mo==='beam')o.x=s*g.F;if(mo==='matA')o.y=(1-s)*18;if(mo==='matB')o.set(-(1-s)*g.F,(1-s)*(18+p.mT)+lift*1.6,0);
- if(mo==='drawer')o.x=-d*Math.min(g.Lx,1000)*.85;if(mo==='qlid')o.set(-c*g.kL,c*15+Math.sin(Math.PI*c)*120,0);if(mo==='table'){rot=c*Math.PI/2;ax='z';pv=V3(g.qx+g.kL,0,g.sh)}
+ if(mo==='drawer')o.x=-d*Math.min(g.Lx,1000)*.85;if(mo==='qlid')o.set(-c*g.kL,c*15+Math.sin(Math.PI*c)*120,0);if(mo==='table'){rot=c*Math.PI/2;ax='z';pv=V3(g.qx+g.kL,0,g.sh)}if(mo==='stove')m.scale.setScalar(c>.92?1:1e-4);if(mo==='stoveS')m.scale.setScalar(c>.08?1e-4:1);
  const q=new THREE.Vector3(...VEC[u.q?u.q.mod:u.mod]).multiplyScalar(e);if(u.q)q.add(u.c.clone().sub(u.mc).multiplyScalar(e*.55));else q.y+=(mo==='matA'||mo==='matB')?e*500:0;
  m.rotation[ax]=rot;m.position.copy(u.base||new THREE.Vector3()).add(o).add(q);if(pv)m.position.add(pv.clone().sub(pv.clone().applyAxisAngle(new THREE.Vector3(+(ax==='x'),0,+(ax==='z')),rot)))});
  seats.forEach(k=>{k.K.rotation.z=.2-s*(.2+Math.PI/2);k.hd.visible=s<.15});dirty=1}
@@ -462,10 +466,10 @@ if(R){let first=1;const ro=new ResizeObserver(()=>{const b=$('stage');R.setSize(
  const loop=()=>{if(dirty){dirty=0;const b=van.userData.bm;if(b)b.position.z=cam.position.z>S.p.W/2?-105:S.p.W+105;R.render(sc,cam)}requestAnimationFrame(loop)};loop();
  let dn;R.domElement.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);R.domElement.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>5)return;const b=R.domElement.getBoundingClientRect(),rc=new THREE.Raycaster();rc.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:1-(e.clientY-b.top)/b.height*2},cam);const h=rc.intersectObjects(meshes.filter(m=>m.visible&&m.userData.q),false)[0];if(h)pick(h.object.userData.q.id)})}
 $('form').addEventListener('submit',e=>e.preventDefault());
-$('form').addEventListener('change',e=>{const d=e.target.dataset;if(d.k){const v=parseFloat(e.target.value);if(!(v>=0&&v<=4000)){e.target.value=S.p[d.k];return}S.p[d.k]=v}else if(d.m)S.m[d.m]=e.target.checked;else if(e.target.id==='fmt')S.fmt=e.target.value;else if(e.target.id==='rows')S.p.rows=+e.target.value;save();render()});
+$('form').addEventListener('change',e=>{const d=e.target.dataset;if(d.k){const v=parseFloat(e.target.value);if(!(v>=0&&v<=4000)){e.target.value=S.p[d.k];return}S.p[d.k]=v}else if(d.m)S.m[d.m]=e.target.checked;else if(e.target.id==='fmt')S.fmt=e.target.value;else if(e.target.id==='rows')S.p.rows=+e.target.value;else if(e.target.id==='kt'){S.p.kt=e.target.value;if(S.p.kt==='fach'&&S.p.kL===400)S.p.kL=S.p.var==='B'?600:650;if(S.p.kt==='brett'&&(S.p.kL===600||S.p.kL===650))S.p.kL=400;fill()}save();render()});
 $('fix').addEventListener('change',e=>{const d=e.target.dataset;if(!d.fx)return;const o=S.fx[d.fx]={...S.fx[d.fx]};if(d.f==='m'){o.m=e.target.checked;const q=M.pts.find(z=>z.id===d.fx);if(o.m){o.x=q.x;o.v=q.v}}else if(d.f==='x'||d.f==='v'){const v=parseFloat(e.target.value);if(!(v>=0&&v<=3000)){e.target.value=M.pts.find(z=>z.id===d.fx)[d.f];return}o[d.f]=v}else o[d.f]=e.target.value;const id=e.target.id;save();render();$(id)&&$(id).focus({preventScroll:true})});
 $('mods').addEventListener('change',e=>{const m=e.target.dataset.mod;S.off=S.off.filter(x=>x!==m);if(!e.target.checked)S.off.push(m);save();paint()});
-$('vars').addEventListener('click',e=>{const v=e.target.dataset.var;if(!v||v===S.p.var)return;mi=0;S.p.var=v;if(v==='B'&&S.p.kL===650)S.p.kL=600;if(v==='A'&&S.p.kL===600)S.p.kL=650;['W1','W2','W3','W4'].forEach(i=>{if(S.fx[i]&&!S.fx[i].m)delete S.fx[i]});save();fill();render();if(mOn)mShow()});
+$('vars').addEventListener('click',e=>{const v=e.target.dataset.var;if(!v||v===S.p.var)return;mi=0;S.p.var=v;if(S.p.kt==='fach'){if(v==='B'&&S.p.kL===650)S.p.kL=600;if(v==='A'&&S.p.kL===600)S.p.kL=650}['W1','W2','W3','W4'].forEach(i=>{if(S.fx[i]&&!S.fx[i].m)delete S.fx[i]});save();fill();render();if(mOn)mShow()});
 $('states').addEventListener('click',e=>{const n=e.target.dataset.s;if(!n)return;if(mOn)mOpen(false);setState(n);view(n==='cook'?'door':'iso')});
 document.querySelector('.views').addEventListener('click',e=>e.target.dataset.v&&view(e.target.dataset.v));
 $('ex').addEventListener('input',e=>{const a=1+ex/100*.75;ex=+e.target.value;if(R){const b=1+ex/100*.75;cam.position.sub(ctl.target).multiplyScalar(b/a).add(ctl.target);ctl.update()}pose();paint()});
